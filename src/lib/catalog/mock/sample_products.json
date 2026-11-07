@@ -1,0 +1,276 @@
+{
+  "_warning": "ONLY DESIGN MOCK. Items are draft, not confirmed current inventory. NEVER publish without owner approval.",
+  "_source_note": "Photo advertisement MAXAM (mentions 2024); manufacturing year is deliberately null for all SKUs.",
+  "_known_unmapped_models": [
+    "MS301",
+    "MS906",
+    "MS913",
+    "MS907"
+  ],
+  "data": [
+    {
+      "id": 101,
+      "name": "لاستیک صنعتی ماکسام 10-16.5 — گل چکش، 10 لایه",
+      "slug": "maxam-10-16-5-hammer-10pr",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": "گل چکش",
+      "size": {
+        "raw": "۱۶.۵/۱۰",
+        "normalized": "10-16.5",
+        "type": "industrial_numeric",
+        "section_width": 10.0,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 16.5
+      },
+      "tire_material": null,
+      "tube_type": null,
+      "tread_class": null,
+      "ply_rating": 10,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    },
+    {
+      "id": 102,
+      "name": "لاستیک صنعتی ماکسام 12-16.5 — گل چکش، 12 لایه",
+      "slug": "maxam-12-16-5-hammer-12pr",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": "گل چکش",
+      "size": {
+        "raw": "۱۶.۵/۱۲",
+        "normalized": "12-16.5",
+        "type": "industrial_numeric",
+        "section_width": 12.0,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 16.5
+      },
+      "tire_material": null,
+      "tube_type": null,
+      "tread_class": null,
+      "ply_rating": 12,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    },
+    {
+      "id": 103,
+      "name": "لاستیک صنعتی ماکسام 20.5-25 — سیمی، L3، تیوبلس",
+      "slug": "maxam-20-5-25-steel-l3-tubeless",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": null,
+      "size": {
+        "raw": "۲۵/۲۰.۵",
+        "normalized": "20.5-25",
+        "type": "industrial_numeric",
+        "section_width": 20.5,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 25.0
+      },
+      "tire_material": "steel",
+      "tube_type": "tubeless",
+      "tread_class": "L3",
+      "ply_rating": null,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    },
+    {
+      "id": 104,
+      "name": "لاستیک صنعتی ماکسام 23.5-25 — سیمی، L3، تیوبلس",
+      "slug": "maxam-23-5-25-steel-l3-tubeless",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": null,
+      "size": {
+        "raw": "۲۵/۲۳.۵",
+        "normalized": "23.5-25",
+        "type": "industrial_numeric",
+        "section_width": 23.5,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 25.0
+      },
+      "tire_material": "steel",
+      "tube_type": "tubeless",
+      "tread_class": "L3",
+      "ply_rating": null,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    },
+    {
+      "id": 105,
+      "name": "لاستیک صنعتی ماکسام 23.5-25 — نخی، تیوبلس، 28 لایه",
+      "slug": "maxam-23-5-25-textile-28pr",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": null,
+      "size": {
+        "raw": "۲۵/۲۳.۵",
+        "normalized": "23.5-25",
+        "type": "industrial_numeric",
+        "section_width": 23.5,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 25.0
+      },
+      "tire_material": "textile",
+      "tube_type": "tubeless",
+      "tread_class": null,
+      "ply_rating": 28,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    },
+    {
+      "id": 106,
+      "name": "لاستیک صنعتی ماکسام 26.5-25 — نخی، تیوبلس، 28 لایه",
+      "slug": "maxam-26-5-25-textile-28pr",
+      "status": "draft",
+      "review_required": true,
+      "source_id": "advertisement_01",
+      "brand": {
+        "name": "MAXAM",
+        "slug": "maxam"
+      },
+      "model_code": null,
+      "tread_pattern": null,
+      "size": {
+        "raw": "۲۵/۲۶.۵",
+        "normalized": "26.5-25",
+        "type": "industrial_numeric",
+        "section_width": 26.5,
+        "section_unit": "inch",
+        "aspect_ratio": null,
+        "rim_diameter_inch": 25.0
+      },
+      "tire_material": "textile",
+      "tube_type": "tubeless",
+      "tread_class": null,
+      "ply_rating": 28,
+      "country_of_origin": null,
+      "production_year": null,
+      "production_date": null,
+      "price": null,
+      "availability": "inquiry",
+      "vehicle_categories": [],
+      "main_image": null,
+      "images": [],
+      "short_description": null,
+      "description_html": null,
+      "technical_specs": {},
+      "seo": {
+        "title": null,
+        "description": null,
+        "og_image": null,
+        "indexable": false
+      }
+    }
+  ]
+}

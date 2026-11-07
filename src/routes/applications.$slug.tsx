@@ -1,0 +1,103 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Phone } from "lucide-react";
+import { catalog } from "@/lib/catalog/repository";
+import { breadcrumbLd, pageHead } from "@/lib/seo";
+import { Breadcrumbs, EmptyState, RouteError } from "@/components/common";
+import { ProductGrid } from "@/components/product";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/applications/$slug")({
+  loader: async ({ params }) => {
+    const category = await catalog.getVehicleCategory(params.slug);
+    if (!category) throw notFound();
+    const [products, others, settings] = await Promise.all([
+      catalog.listProducts({ vehicle: category.slug, per_page: 48 }),
+      catalog.listVehicleCategories(),
+      catalog.getSettings(),
+    ]);
+    return { category, products: products.data, others: others.filter((o) => o.slug !== category.slug), settings };
+  },
+  head: ({ loaderData, params }) => {
+    const path = `/applications/${params.slug}`;
+    if (!loaderData) return { meta: [{ title: "دسته یافت نشد | تایر مرکزی" }, { name: "robots", content: "noindex" }] };
+    const { category: c, products } = loaderData;
+    return {
+      ...pageHead({
+        title: c.seo.title ?? c.name,
+        description: c.seo.description ?? c.description.slice(0, 155),
+        path,
+        noindex: !c.seo.indexable || products.length === 0,
+      }),
+      scripts: [breadcrumbLd([{ name: "خانه", path: "/" }, { name: "لاستیک‌ها", path: "/tires" }, { name: c.name, path }])],
+    };
+  },
+  component: ApplicationPage,
+  errorComponent: RouteError,
+  notFoundComponent: () => (
+    <div className="container-page py-20">
+      <EmptyState title="این دسته پیدا نشد" action={<Button variant="ink" asChild><Link to="/tires">همه لاستیک‌ها</Link></Button>} />
+    </div>
+  ),
+});
+
+function ApplicationPage() {
+  const { category: c, products, others, settings } = Route.useLoaderData();
+  return (
+    <>
+      <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
+        <img
+          src={c.hero_image.src}
+          srcSet={`${c.hero_image.src.replace("-736", "-480")} 480w, ${c.hero_image.src} 736w`}
+          sizes="100vw"
+          width={c.hero_image.width}
+          height={c.hero_image.height}
+          alt={c.hero_image.alt}
+          fetchPriority="high"
+          style={{
+            objectPosition: c.hero_image.focal_point
+              ? `${c.hero_image.focal_point.x}% ${c.hero_image.focal_point.y}%`
+              : undefined,
+          }}
+          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50"
+        />
+        <div className="hero-scrim absolute inset-0 -z-10" aria-hidden />
+        <div className="container-page py-12 sm:py-16">
+          <Breadcrumbs tone="ink" items={[{ name: "خانه", to: "/" }, { name: "لاستیک‌ها", to: "/tires" }, { name: c.short_name }]} />
+          <h1 className="mt-6 text-3xl font-black sm:text-5xl">{c.name}</h1>
+          <p className="mt-4 max-w-2xl leading-8 text-ink-muted">{c.description}</p>
+        </div>
+      </section>
+
+      <section aria-label="محصولات" className="container-page py-12">
+        {products.length ? (
+          <ProductGrid products={products} />
+        ) : (
+          <EmptyState
+            title={`محصولی برای ${c.short_name} هنوز تأیید نشده`}
+            description="ارتباط هر لاستیک با دستگاه فقط پس از تأیید فروشگاه نمایش داده می‌شود. سایز دستگاه خود را جست‌وجو کنید یا تماس بگیرید."
+            action={
+              <>
+                <Button variant="cta" asChild>
+                  <a href={`tel:${(settings.mobile_contacts[0] ?? settings.landline).e164}`}><Phone aria-hidden /> استعلام تلفنی</a>
+                </Button>
+                <Button variant="outline" asChild><Link to="/tires">جست‌وجو بر اساس سایز</Link></Button>
+              </>
+            }
+          />
+        )}
+        <nav aria-label="دسته‌های دیگر" className="mt-12">
+          <h2 className="mb-4 text-lg font-bold">کاربردهای دیگر</h2>
+          <ul className="flex flex-wrap gap-2">
+            {others.map((o) => (
+              <li key={o.slug}>
+                <Link to="/applications/$slug" params={{ slug: o.slug }} className="inline-flex h-10 items-center rounded-full border bg-card px-4 text-sm font-medium transition-colors hover:border-primary hover:text-primary">
+                  {o.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+    </>
+  );
+}

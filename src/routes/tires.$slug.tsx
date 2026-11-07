@@ -1,0 +1,171 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { catalog } from "@/lib/catalog/repository";
+import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
+import { materialLabel, tubeLabel, toFaDigits } from "@/lib/format";
+import { MixedText, Breadcrumbs, EmptyState, PrototypeNotice, RouteError, SectionHeading, SizeText } from "@/components/common";
+import { AvailabilityBadge, InquiryBox, ProductGrid, TireImage } from "@/components/product";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/tires/$slug")({
+  loader: async ({ params }) => {
+    const product = await catalog.getProduct(params.slug);
+    if (!product) throw notFound();
+    const [related, settings] = await Promise.all([catalog.getRelatedProducts(product, 4), catalog.getSettings()]);
+    return { product, related, settings };
+  },
+  head: ({ loaderData, params }) => {
+    const path = `/tires/${params.slug}`;
+    if (!loaderData) return { meta: [{ title: "لاستیک یافت نشد | تایر مرکزی" }, { name: "robots", content: "noindex" }] };
+    const p = loaderData.product;
+    // Product schema: only facts present in data; no offers when price is null.
+    const product: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.name,
+      brand: { "@type": "Brand", name: p.brand.name },
+      url: abs(path),
+      size: p.size.normalized,
+    };
+    if (p.main_image) product["image"] = abs(p.main_image.src);
+    if (p.model_code) product["model"] = p.model_code;
+    if (p.price) {
+      product["offers"] = {
+        "@type": "Offer",
+        priceCurrency: "IRR",
+        price: p.price.amount_irr,
+        availability: p.availability === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      };
+    }
+    return {
+      ...pageHead({
+        title: p.seo.title ?? `${p.name}`,
+        description:
+          p.seo.description ?? `مشخصات و استعلام قیمت ${p.name} در فروشگاه تایر مرکزی تهران؛ سایز ${p.size.normalized}.`,
+        path,
+        type: "product",
+        noindex: !p.seo.indexable,
+        image: p.seo.og_image ?? undefined,
+      }),
+      scripts: [
+        jsonLd(product),
+        breadcrumbLd([
+          { name: "خانه", path: "/" },
+          { name: "لاستیک‌ها", path: "/tires" },
+          { name: p.name, path },
+        ]),
+      ],
+    };
+  },
+  component: ProductPage,
+  errorComponent: RouteError,
+  notFoundComponent: () => (
+    <div className="container-page py-20">
+      <EmptyState
+        title="این لاستیک پیدا نشد"
+        description="ممکن است محصول حذف یا نشانی آن تغییر کرده باشد."
+        action={<Button variant="ink" asChild><Link to="/tires">مشاهده همه لاستیک‌ها</Link></Button>}
+      />
+    </div>
+  ),
+});
+
+function ProductPage() {
+  const { product: p, related, settings } = Route.useLoaderData();
+
+  // Only rows with a real value are rendered; null fields are hidden entirely.
+  const specs: [string, React.ReactNode][] = [
+    ["برند", <span className="ltr font-semibold">{p.brand.name}</span>],
+    ["سایز", <SizeText size={p.size.normalized} />],
+    p.size.section_width != null ? ["عرض مقطع", <span className="ltr">{p.size.section_width} {p.size.section_unit === "inch" ? "in" : "mm"}</span>] : null,
+    p.size.rim_diameter_inch != null ? ["قطر رینگ", <span className="ltr">{p.size.rim_diameter_inch} in</span>] : null,
+    p.size.aspect_ratio != null ? ["نسبت ابعاد", <span className="ltr">{p.size.aspect_ratio}</span>] : null,
+    p.model_code ? ["کد مدل", <span className="ltr">{p.model_code}</span>] : null,
+    p.tread_pattern ? ["گل لاستیک", p.tread_pattern] : null,
+    p.ply_rating != null ? ["تعداد لایه", <span><span className="ltr">{p.ply_rating}PR</span> ({toFaDigits(p.ply_rating)} لایه)</span>] : null,
+    p.tire_material ? ["ساختار", materialLabel[p.tire_material]] : null,
+    p.tube_type ? ["نوع", tubeLabel[p.tube_type]] : null,
+    p.tread_class ? ["رده آج", <span className="ltr">{p.tread_class}</span>] : null,
+    p.country_of_origin ? ["کشور سازنده", p.country_of_origin] : null,
+    p.production_year != null ? ["سال تولید", toFaDigits(p.production_year)] : null,
+    p.production_date ? ["تاریخ تولید", p.production_date] : null,
+    ...Object.entries(p.technical_specs).map(([k, v]) => [k, v] as [string, React.ReactNode]),
+  ].filter((r): r is [string, React.ReactNode] => r !== null);
+
+  return (
+    <>
+      <div className="container-page py-8 sm:py-10">
+        <Breadcrumbs items={[{ name: "خانه", to: "/" }, { name: "لاستیک‌ها", to: "/tires" }, { name: p.name }]} />
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+          <div>
+            <div className="relative aspect-square overflow-hidden rounded-3xl border bg-card p-8 sm:p-12">
+              <TireImage image={p.images[0] ?? p.main_image} alt={p.name} sizes="(min-width: 1024px) 600px, 100vw" priority />
+              <span className="absolute end-4 top-4 rounded-lg bg-ink px-3 py-1.5 text-ink-foreground">
+                <SizeText size={p.size.normalized} className="text-lg" />
+              </span>
+            </div>
+            {p.images.length > 1 && (
+              <ul className="mt-3 grid grid-cols-4 gap-3">
+                {p.images.slice(1, 5).map((im) => (
+                  <li key={im.src} className="aspect-square overflow-hidden rounded-xl border bg-card p-2">
+                    <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" className="h-full w-full object-contain" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-6">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/brands/$slug" params={{ slug: p.brand.slug }} className="ltr rounded-md bg-muted px-2.5 py-1 text-xs font-bold tracking-widest hover:bg-accent">
+                  {p.brand.name}
+                </Link>
+                <AvailabilityBadge value={p.availability} />
+              </div>
+              <h1 className="mt-4 text-2xl font-black leading-[1.5] sm:text-3xl"><MixedText text={p.name} /></h1>
+              {p.short_description && <p className="mt-3 leading-8 text-muted-foreground">{p.short_description}</p>}
+            </div>
+
+            {p.review_required && (
+              <PrototypeNotice>
+                این صفحه نمونه پیش‌نویس است و از آگهی تصویری فروشگاه استخراج شده؛ مشخصات، موجودی و قیمت باید تلفنی تأیید شود.
+              </PrototypeNotice>
+            )}
+
+            <InquiryBox price={p.price} settings={settings} productName={p.name} />
+
+            <section aria-labelledby="specs">
+              <h2 id="specs" className="mb-3 text-lg font-bold">مشخصات فنی</h2>
+              <dl className="overflow-hidden rounded-2xl border bg-card">
+                {specs.map(([k, v], i) => (
+                  <div key={k} className={`grid grid-cols-[8rem_1fr] gap-3 px-4 py-3 text-sm ${i % 2 ? "bg-muted/50" : ""}`}>
+                    <dt className="text-muted-foreground">{k}</dt>
+                    <dd className="font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-muted-foreground">فقط مشخصاتی نمایش داده می‌شود که فروشگاه ثبت کرده است.</p>
+            </section>
+          </div>
+        </div>
+
+        {p.description_html && (
+          <section aria-labelledby="desc" className="mt-14 max-w-3xl">
+            <h2 id="desc" className="text-xl font-bold">توضیحات</h2>
+            <div className="prose-fa mt-4" dangerouslySetInnerHTML={{ __html: p.description_html }} />
+          </section>
+        )}
+      </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related" className="border-t bg-card py-14">
+          <div className="container-page">
+            <SectionHeading id="related" title="لاستیک‌های مرتبط" />
+            <ProductGrid products={related} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

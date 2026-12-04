@@ -2,14 +2,25 @@
 set -Eeuo pipefail
 umask 022
 
+if [[ "${1:-}" != --locked ]]; then
+    # Keep the lock in flock's parent process so detached containers cannot inherit it.
+    flock --close --wait 60 --conflict-exit-code 75 /run/lock/tire-markazi-frontend.lock \
+        "$0" --locked || {
+        status=$?
+        if (( status == 75 )); then
+            echo 'Another frontend deployment holds the production lock' >&2
+        fi
+        exit "$status"
+    }
+    exit 0
+fi
+
 cd /opt/tire-markazi
 frontend=/opt/tire-markazi/frontend
 container=tire-markazi_frontend_1
 
 IFS= read -r -t 30 -n 41 revision
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid revision' >&2; exit 1; }
-exec 9>/run/lock/tire-markazi-frontend.lock
-flock -w 60 9
 
 stage=$(mktemp -d "$frontend/.incoming.XXXXXX")
 rollback=$(mktemp -d "$frontend/.rollback.XXXXXX")

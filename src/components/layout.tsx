@@ -158,7 +158,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
       <div className="border-t border-ink-border">
         <div className="container-page flex flex-col gap-2 py-5 text-xs text-ink-muted sm:flex-row sm:justify-between">
           <p>© فروشگاه تایر مرکزی</p>
-          <p>نسخه نمایشی؛ اطلاعات محصولات و تماس در انتظار تأیید نهایی فروشگاه است.</p>
+          <p>تمامی حقوق این وب‌سایت محفوظ است.</p>
         </div>
       </div>
     </footer>

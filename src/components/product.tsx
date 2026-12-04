@@ -12,7 +12,7 @@ export function isSampleTireImage(image: ImageAsset | null) {
 }
 
 /**
- * Mark reference photos and the generic fallback in the catalog.
+ * Show a labeled fallback when a product has no image.
  */
 export function TireImage({
   image,
@@ -48,9 +48,9 @@ export function TireImage({
           {...common}
         />
       )}
-      {(!image || isSampleTireImage(image)) && (
+      {!image && (
         <span className="absolute bottom-2 start-2 rounded bg-card/95 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          {image ? "تصویر نمونه" : "تصویر نمایشی"}
+          تصویر نمایشی
         </span>
       )}
     </>

@@ -1,0 +1,87 @@
+name: Frontend production
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_API_BASE_URL: /api/v1
+      VITE_SITE_URL: https://markazitire.ir
+      NITRO_PRESET: node-server
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.23.0'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - run: npm test
+      - run: npm run build
+      - name: Package the Node SSR build
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: |
+          test -f .output/server/index.mjs
+          test -d .output/public
+          tar --dereference -czf frontend.tar.gz .output
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          name: frontend-${{ github.sha }}
+          path: frontend.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: production
+      url: https://markazitire.ir
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: frontend-${{ github.sha }}
+      - name: Publish to ParsPack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.TIRE_FRONTEND_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.TIRE_FRONTEND_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo 'A newer master commit is available. Skipping this deployment.'
+            exit 0
+          fi
+          : "${DEPLOY_KEY:?Missing production SSH key}" "${KNOWN_HOSTS:?Missing SSH host keys}"
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          { printf '%s\n' "$GITHUB_SHA"; cat frontend.tar.gz; } | \
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              tire-deploy@94.184.20.229

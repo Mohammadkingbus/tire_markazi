@@ -130,9 +130,22 @@ export function ProductCard({ product, priority = false }: { product: ProductSum
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: ProductSummary[]; priorityCount?: number }) {
+export function ProductGrid({
+  products,
+  priorityCount = 0,
+  desktopColumns = 4,
+}: {
+  products: ProductSummary[];
+  priorityCount?: number;
+  desktopColumns?: 3 | 4;
+}) {
   return (
-    <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+    <ul
+      className={cn(
+        "grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3",
+        desktopColumns === 4 && "xl:grid-cols-4",
+      )}
+    >
       {products.map((p, i) => (
         <li key={p.id} className="flex">
           <div className="w-full">

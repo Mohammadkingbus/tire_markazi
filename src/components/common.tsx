@@ -173,7 +173,7 @@ export function NavAnchor({
 export function MixedText({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(\d+(?:\.\d+)?-\d+(?:\.\d+)?)/).map((part, i) =>
+      {text.split(/(\d+(?:\.\d+)?(?:[xX×/]\d+(?:\.\d+)?)?[-/]\d+(?:\.\d+)?)/).map((part, i) =>
         i % 2 ? <bdi key={i} dir="ltr" className="whitespace-nowrap">{part}</bdi> : part,
       )}
     </>

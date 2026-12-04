@@ -83,7 +83,7 @@ function TiresPage() {
             </div>
           )}
           {result.data.length ? (
-            <ProductGrid products={result.data} priorityCount={2} />
+            <ProductGrid products={result.data} priorityCount={2} desktopColumns={3} />
           ) : (
             <EmptyState
               title="لاستیکی با این مشخصات پیدا نشد"
@@ -111,8 +111,8 @@ function TiresPending() {
   return (
     <div className="container-page py-10" aria-busy="true" aria-label="در حال بارگذاری">
       <div className="h-10 w-64 animate-pulse rounded-lg bg-muted" />
-      <div className="mt-10 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
+      <div className="mt-10 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-muted" />
         ))}
       </div>

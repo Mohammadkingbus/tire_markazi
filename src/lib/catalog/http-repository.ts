@@ -1,17 +1,15 @@
 import type { CatalogRepository } from "./repository";
-import type { Paginated, ProductSummary } from "./types";
-import { mockRepository } from "./mock-repository";
+import type { Paginated, ProductFacets, ProductSummary, StoreSettings } from "./types";
 
-/**
- * Laravel REST adapter (API.md v1.1). Read-only, public endpoints.
- * Not active until VITE_API_BASE_URL is set. Endpoints not yet in the
- * contract (related products, facets) fall back to the mock implementation.
- */
+/** Read-only Laravel REST adapter. */
 export function createHttpRepository(base: string): CatalogRepository {
   const root = base.replace(/\/$/, "");
 
   async function get<T>(path: string): Promise<T | null> {
-    const res = await fetch(`${root}${path}`, { headers: { Accept: "application/json" } });
+    const res = await fetch(`${root}${path}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout?.(8000) ?? null,
+    });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
     return (await res.json()) as T;
@@ -19,7 +17,11 @@ export function createHttpRepository(base: string): CatalogRepository {
   const data = async <T>(path: string) => (await get<{ data: T }>(path))?.data ?? null;
 
   return {
-    getSettings: async () => (await data("/settings")) ?? mockRepository.getSettings(),
+    async getSettings() {
+      const settings = await data<StoreSettings>("/settings");
+      if (!settings) throw new Error("API store settings are missing");
+      return settings;
+    },
     async listProducts(query) {
       const p = new URLSearchParams();
       Object.entries(query).forEach(([k, v]) => v != null && v !== "" && p.set(k, String(v)));
@@ -31,8 +33,12 @@ export function createHttpRepository(base: string): CatalogRepository {
       );
     },
     getProduct: (slug) => data(`/products/${encodeURIComponent(slug)}`),
-    getRelatedProducts: mockRepository.getRelatedProducts,
-    getFacets: mockRepository.getFacets,
+    getRelatedProducts: async (product, limit = 4) => (product.related_products ?? []).slice(0, limit),
+    async getFacets() {
+      const facets = await data<ProductFacets>("/product-facets");
+      if (!facets) throw new Error("API product facets are missing");
+      return facets;
+    },
     listBrands: async () => (await data("/brands")) ?? [],
     getBrand: (slug) => data(`/brands/${encodeURIComponent(slug)}`),
     listVehicleCategories: async () => (await data("/vehicle-categories")) ?? [],

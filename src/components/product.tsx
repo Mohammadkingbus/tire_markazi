@@ -7,9 +7,12 @@ import { cn } from "@/lib/utils";
 
 const PLACEHOLDER = { base: "/images/tire", widths: [400, 800], w: 800, h: 800 };
 
+export function isSampleTireImage(image: ImageAsset | null) {
+  return image?.alt.startsWith("نمای نمونه") ?? false;
+}
+
 /**
- * Product image with honest fallback: when the API has no photo, show a
- * generic studio tire marked "تصویر نمایشی" (illustrative only).
+ * Mark reference photos and the generic fallback in the catalog.
  */
 export function TireImage({
   image,
@@ -30,23 +33,26 @@ export function TireImage({
     fetchPriority: priority ? ("high" as const) : undefined,
     className: cn("h-full w-full object-contain", className),
   };
-  if (image) {
-    return <img src={image.src} width={image.width} height={image.height} alt={image.alt || alt} sizes={sizes} {...common} />;
-  }
   return (
     <>
-      <img
-        src={`${PLACEHOLDER.base}-${PLACEHOLDER.w}.webp`}
-        srcSet={PLACEHOLDER.widths.map((w) => `${PLACEHOLDER.base}-${w}.webp ${w}w`).join(", ")}
-        sizes={sizes}
-        width={PLACEHOLDER.w}
-        height={PLACEHOLDER.h}
-        alt={`تصویر نمایشی — ${alt}`}
-        {...common}
-      />
-      <span className="absolute bottom-2 start-2 rounded bg-card/85 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-        تصویر نمایشی
-      </span>
+      {image ? (
+        <img src={image.src} width={image.width} height={image.height} alt={image.alt || alt} sizes={sizes} {...common} />
+      ) : (
+        <img
+          src={`${PLACEHOLDER.base}-${PLACEHOLDER.w}.webp`}
+          srcSet={PLACEHOLDER.widths.map((w) => `${PLACEHOLDER.base}-${w}.webp ${w}w`).join(", ")}
+          sizes={sizes}
+          width={PLACEHOLDER.w}
+          height={PLACEHOLDER.h}
+          alt={`تصویر نمایشی — ${alt}`}
+          {...common}
+        />
+      )}
+      {(!image || isSampleTireImage(image)) && (
+        <span className="absolute bottom-2 start-2 rounded bg-card/95 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          {image ? "تصویر نمونه" : "تصویر نمایشی"}
+        </span>
+      )}
     </>
   );
 }

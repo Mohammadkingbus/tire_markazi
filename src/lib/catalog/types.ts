@@ -5,6 +5,8 @@
  */
 
 export type Availability = "in_stock" | "out_of_stock" | "inquiry";
+
+export const UNCONFIRMED_BRAND_SLUG = "brand-unconfirmed";
 export type TireSizeType = "industrial_numeric" | "metric_radial" | "other";
 
 export interface BrandRef {
@@ -72,6 +74,7 @@ export interface Product extends ProductSummary {
   technical_specs: Record<string, string>;
   vehicle_categories: VehicleCategoryRef[];
   images: ImageAsset[];
+  related_products?: ProductSummary[];
   seo: SeoMeta;
 }
 

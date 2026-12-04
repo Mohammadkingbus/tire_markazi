@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Factory, Gauge, Phone, ShieldCheck, Truck } from "lucide-react";
 import { catalog } from "@/lib/catalog/repository";
+import { UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { pageHead, localBusinessLd } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
-import { NavAnchor, PrototypeNotice, RouteError, SectionHeading, type NavItem } from "@/components/common";
+import { NavAnchor, RouteError, SectionHeading, type NavItem } from "@/components/common";
 import { ProductGrid } from "@/components/product";
 import { ArticleCard, CategoryCard, ContactBand, SearchBar } from "@/components/sections";
 
@@ -111,7 +112,7 @@ function Home() {
           <SectionHeading
             id="featured"
             eyebrow="کاتالوگ"
-            title="لاستیک‌های صنعتی ماکسام"
+            title="لاستیک‌های صنعتی"
             action={
               <Button variant="outline" asChild>
                 <Link to="/tires">
@@ -120,11 +121,6 @@ function Home() {
               </Button>
             }
           />
-          <div className="mb-6">
-            <PrototypeNotice>
-              این موارد نمونه‌های پیش‌نویس استخراج‌شده از آگهی فروشگاه‌اند و موجودی قطعی امروز نیستند؛ برای قیمت و موجودی تماس بگیرید.
-            </PrototypeNotice>
-          </div>
           <ProductGrid products={featured} />
         </div>
       </section>
@@ -138,7 +134,7 @@ function Home() {
             فهرست برندها به‌تدریج و پس از تأیید فروشگاه کامل می‌شود. برای برند یا سایزی که اینجا نیست تماس بگیرید.
           </p>
           <ul className="mt-6 grid gap-3">
-            {brands.map((b) => (
+            {brands.filter((brand) => brand.slug !== UNCONFIRMED_BRAND_SLUG).map((b) => (
               <li key={b.slug}>
                 <Link
                   to="/brands/$slug"

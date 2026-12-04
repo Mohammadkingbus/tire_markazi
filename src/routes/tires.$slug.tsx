@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalog } from "@/lib/catalog/repository";
+import { UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { materialLabel, tubeLabel, toFaDigits } from "@/lib/format";
 import { MixedText, Breadcrumbs, EmptyState, PrototypeNotice, RouteError, SectionHeading, SizeText } from "@/components/common";
-import { AvailabilityBadge, InquiryBox, ProductGrid, TireImage } from "@/components/product";
+import { AvailabilityBadge, InquiryBox, isSampleTireImage, ProductGrid, TireImage } from "@/components/product";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/tires/$slug")({
@@ -22,11 +23,13 @@ export const Route = createFileRoute("/tires/$slug")({
       "@context": "https://schema.org",
       "@type": "Product",
       name: p.name,
-      brand: { "@type": "Brand", name: p.brand.name },
       url: abs(path),
       size: p.size.normalized,
     };
-    if (p.main_image) product["image"] = abs(p.main_image.src);
+    if (p.brand.slug !== UNCONFIRMED_BRAND_SLUG) {
+      product["brand"] = { "@type": "Brand", name: p.brand.name };
+    }
+    if (p.main_image && !isSampleTireImage(p.main_image)) product["image"] = abs(p.main_image.src);
     if (p.model_code) product["model"] = p.model_code;
     if (p.price) {
       product["offers"] = {
@@ -118,9 +121,13 @@ function ProductPage() {
           <div className="flex flex-col gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link to="/brands/$slug" params={{ slug: p.brand.slug }} className="ltr rounded-md bg-muted px-2.5 py-1 text-xs font-bold tracking-widest hover:bg-accent">
-                  {p.brand.name}
-                </Link>
+                {p.brand.slug === UNCONFIRMED_BRAND_SLUG ? (
+                  <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-bold">{p.brand.name}</span>
+                ) : (
+                  <Link to="/brands/$slug" params={{ slug: p.brand.slug }} className="ltr rounded-md bg-muted px-2.5 py-1 text-xs font-bold tracking-widest hover:bg-accent">
+                    {p.brand.name}
+                  </Link>
+                )}
                 <AvailabilityBadge value={p.availability} />
               </div>
               <h1 className="mt-4 text-2xl font-black leading-[1.5] sm:text-3xl"><MixedText text={p.name} /></h1>

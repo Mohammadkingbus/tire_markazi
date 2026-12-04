@@ -79,7 +79,7 @@ function TiresPage() {
           <div className="mb-5"><ActiveFilters search={search} labels={labels} /></div>
           {result.data.length > 0 && (
             <div className="mb-5">
-              <PrototypeNotice>محصولات این فهرست نمونه پیش‌نویس‌اند و تا تأیید فروشگاه موجودی قطعی محسوب نمی‌شوند.</PrototypeNotice>
+              <PrototypeNotice>برای اطلاع از موجودی روز و تأیید قیمت، با فروشگاه تماس بگیرید.</PrototypeNotice>
             </div>
           )}
           {result.data.length ? (

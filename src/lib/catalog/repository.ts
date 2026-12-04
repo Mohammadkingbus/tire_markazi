@@ -32,6 +32,10 @@ export interface CatalogRepository {
   getPost(slug: string): Promise<Post | null>;
 }
 
-const apiBase = import.meta.env["VITE_API_BASE_URL"] as string | undefined;
+const publicApiBase = import.meta.env["VITE_API_BASE_URL"] as string | undefined;
+const internalApiBase = import.meta.env.SSR && typeof process !== "undefined"
+  ? process.env["TIRE_INTERNAL_API_BASE_URL"]
+  : undefined;
+const apiBase = internalApiBase || publicApiBase;
 
 export const catalog: CatalogRepository = apiBase ? createHttpRepository(apiBase) : mockRepository;

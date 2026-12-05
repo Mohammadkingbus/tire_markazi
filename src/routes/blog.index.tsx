@@ -35,9 +35,11 @@ function BlogPage() {
           ))}
         </ul>
       </header>
-      <div className="mb-6">
-        <PrototypeNotice>مقالات فعلی متن نمونه برای بررسی طراحی‌اند و پس از ارائه محتوای نهایی جایگزین می‌شوند.</PrototypeNotice>
-      </div>
+      {posts.length > 0 && posts.every((post) => post.is_placeholder) && (
+        <div className="mb-6">
+          <PrototypeNotice>مقالات فعلی متن نمونه برای بررسی طراحی‌اند و پس از ارائه محتوای نهایی جایگزین می‌شوند.</PrototypeNotice>
+        </div>
+      )}
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((p) => (
           <li key={p.slug} className="flex"><ArticleCard post={p} headingLevel={2} /></li>

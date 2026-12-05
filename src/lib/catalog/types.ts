@@ -144,6 +144,11 @@ export interface Paginated<T> {
   meta: { current_page: number; per_page: number; total: number; last_page: number };
 }
 
+export interface SitemapEntry {
+  path: string;
+  lastmod: string;
+}
+
 export interface ProductQuery {
   q?: string | undefined;
   brand?: string | undefined;

@@ -86,6 +86,7 @@ export const mockRepository: CatalogRepository = {
     return opts?.limit ? list.slice(0, opts.limit) : list;
   },
   getPost: async (slug) => posts.find((p) => p.slug === slug) ?? null,
+  listSitemapEntries: async () => [],
 };
 
 export const mockProductSlugs = () => products.map((p) => p.slug);

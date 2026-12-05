@@ -4,6 +4,7 @@ import type { StoreSettings } from "@/lib/catalog/types";
 export const SITE_URL = ((import.meta.env["VITE_SITE_URL"] as string | undefined) ?? "").replace(/\/$/, "");
 export const SITE_NAME = "تایر مرکزی";
 export const abs = (path: string) => `${SITE_URL}${path}`;
+export const publicSiteOrigin = (requestUrl: string) => SITE_URL || new URL(requestUrl).origin;
 
 interface PageMeta {
   title: string;

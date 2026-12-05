@@ -1,5 +1,5 @@
 import type { CatalogRepository } from "./repository";
-import type { Paginated, ProductFacets, ProductSummary, StoreSettings } from "./types";
+import type { Paginated, ProductFacets, ProductSummary, SitemapEntry, StoreSettings } from "./types";
 
 /** Read-only Laravel REST adapter. */
 export function createHttpRepository(base: string): CatalogRepository {
@@ -50,5 +50,16 @@ export function createHttpRepository(base: string): CatalogRepository {
       return (await data(`/posts?${p}`)) ?? [];
     },
     getPost: (slug) => data(`/posts/${encodeURIComponent(slug)}`),
+    async listSitemapEntries() {
+      const entries: SitemapEntry[] = [];
+      let lastPage = 1;
+      for (let page = 1; page <= lastPage; page++) {
+        const result = await get<Paginated<SitemapEntry>>(`/sitemap-data?page=${page}&per_page=48`);
+        if (!result) throw new Error("API sitemap data is missing");
+        entries.push(...result.data);
+        lastPage = result.meta.last_page;
+      }
+      return entries;
+    },
   };
 }

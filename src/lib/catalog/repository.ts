@@ -7,6 +7,7 @@ import type {
   ProductFacets,
   ProductQuery,
   ProductSummary,
+  SitemapEntry,
   StoreSettings,
   VehicleCategory,
 } from "./types";
@@ -30,6 +31,7 @@ export interface CatalogRepository {
   getVehicleCategory(slug: string): Promise<VehicleCategory | null>;
   listPosts(opts?: { category?: string; limit?: number }): Promise<PostSummary[]>;
   getPost(slug: string): Promise<Post | null>;
+  listSitemapEntries(): Promise<SitemapEntry[]>;
 }
 
 const publicApiBase = import.meta.env["VITE_API_BASE_URL"] as string | undefined;

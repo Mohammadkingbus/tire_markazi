@@ -129,7 +129,6 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
         <FooterCol
           title="فروشگاه"
           links={[
-            { to: "/brands/$slug", slug: "maxam", label: "برند ماکسام" },
             { to: "/blog", label: "مجله تایر" },
             { to: "/about", label: "درباره ما" },
             { to: "/contact", label: "تماس با ما" },

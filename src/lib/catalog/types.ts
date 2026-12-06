@@ -36,6 +36,7 @@ export interface ImageAsset {
   width: number;
   height: number;
   alt: string;
+  variants?: { src: string; width: number; height: number; format: string }[];
   /** Crop anchor as percentages (0–100); maps to CSS object-position. */
   focal_point?: { x: number; y: number } | null;
 }

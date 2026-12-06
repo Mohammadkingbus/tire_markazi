@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalog } from "@/lib/catalog/repository";
-import { UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
+import { type ImageAsset, UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { materialLabel, tubeLabel, toFaDigits } from "@/lib/format";
 import { MixedText, Breadcrumbs, EmptyState, PrototypeNotice, RouteError, SectionHeading, SizeText } from "@/components/common";
@@ -74,6 +74,7 @@ export const Route = createFileRoute("/tires/$slug")({
 
 function ProductPage() {
   const { product: p, related, settings } = Route.useLoaderData();
+  const mainImage = p.images[0] ?? p.main_image;
 
   // Only rows with a real value are rendered; null fields are hidden entirely.
   const specs: [string, React.ReactNode][] = [
@@ -102,7 +103,9 @@ function ProductPage() {
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <div>
             <div className="relative aspect-square overflow-hidden rounded-3xl border bg-card p-8 sm:p-12">
-              <TireImage image={p.images[0] ?? p.main_image} alt={p.name} sizes="(min-width: 1024px) 600px, 100vw" priority />
+              <ProductPhotoLink image={mainImage} productName={p.name}>
+                <TireImage image={mainImage} alt={p.name} sizes="(min-width: 1024px) 600px, 100vw" priority />
+              </ProductPhotoLink>
               <span className="absolute end-4 top-4 rounded-lg bg-ink px-3 py-1.5 text-ink-foreground">
                 <SizeText size={p.size.normalized} className="text-lg" />
               </span>
@@ -111,7 +114,9 @@ function ProductPage() {
               <ul className="mt-3 grid grid-cols-4 gap-3">
                 {p.images.slice(1, 5).map((im) => (
                   <li key={im.src} className="aspect-square overflow-hidden rounded-xl border bg-card p-2">
-                    <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" className="h-full w-full object-contain" />
+                    <ProductPhotoLink image={im} productName={p.name}>
+                      <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" className="h-full w-full object-contain" />
+                    </ProductPhotoLink>
                   </li>
                 ))}
               </ul>
@@ -174,5 +179,30 @@ function ProductPage() {
         </section>
       )}
     </>
+  );
+}
+
+function ProductPhotoLink({ image, productName, children }: {
+  image: ImageAsset | null;
+  productName: string;
+  children: React.ReactNode;
+}) {
+  if (!image) return children;
+
+  const fullImage = image.variants?.reduce(
+    (largest, variant) => variant.format === "webp" && variant.width > largest.width ? variant : largest,
+    image,
+  ) ?? image;
+
+  return (
+    <a
+      href={fullImage.src}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`نمایش تصویر در اندازه بزرگ (در تب جدید) — ${image.alt || productName}`}
+      className="block h-full cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      {children}
+    </a>
   );
 }

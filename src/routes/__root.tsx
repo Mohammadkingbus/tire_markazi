@@ -99,6 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/tire-markazi-icon.svg", type: "image/svg+xml", sizes: "any" },
+      { rel: "icon", href: "/tire-markazi-icon.png", type: "image/png", sizes: "96x96" },
     ],
   }),
   loader: async () => ({ settings: await catalog.getSettings() }),

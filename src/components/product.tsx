@@ -7,13 +7,17 @@ import { cn } from "@/lib/utils";
 
 const PLACEHOLDER = { base: "/images/tire", widths: [400, 800], w: 800, h: 800 };
 
+function variantSrcSet(image: ImageAsset, format: "avif" | "webp") {
+  return image.variants
+    ?.filter((variant) => variant.format === format)
+    .map(({ src, width }) => `${src} ${width}w`)
+    .join(", ") || undefined;
+}
+
 export function isSampleTireImage(image: ImageAsset | null) {
   return image?.alt.startsWith("نمای نمونه") ?? false;
 }
 
-/**
- * Show a labeled fallback when a product has no image.
- */
 export function TireImage({
   image,
   alt,
@@ -33,26 +37,44 @@ export function TireImage({
     fetchPriority: priority ? ("high" as const) : undefined,
     className: cn("h-full w-full object-contain", className),
   };
+
+  if (image) {
+    const avif = variantSrcSet(image, "avif");
+    const webp = variantSrcSet(image, "webp");
+    const img = (
+      <img
+        src={image.src}
+        srcSet={webp}
+        sizes={webp ? sizes : undefined}
+        width={image.width}
+        height={image.height}
+        alt={image.alt || alt}
+        {...common}
+      />
+    );
+
+    return avif ? (
+      <picture className="block h-full">
+        <source type="image/avif" srcSet={avif} sizes={sizes} />
+        {img}
+      </picture>
+    ) : img;
+  }
+
   return (
     <>
-      {image ? (
-        <img src={image.src} width={image.width} height={image.height} alt={image.alt || alt} sizes={sizes} {...common} />
-      ) : (
-        <img
-          src={`${PLACEHOLDER.base}-${PLACEHOLDER.w}.webp`}
-          srcSet={PLACEHOLDER.widths.map((w) => `${PLACEHOLDER.base}-${w}.webp ${w}w`).join(", ")}
-          sizes={sizes}
-          width={PLACEHOLDER.w}
-          height={PLACEHOLDER.h}
-          alt={`تصویر نمایشی — ${alt}`}
-          {...common}
-        />
-      )}
-      {!image && (
-        <span className="absolute bottom-2 start-2 rounded bg-card/95 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          تصویر نمایشی
-        </span>
-      )}
+      <img
+        src={`${PLACEHOLDER.base}-${PLACEHOLDER.w}.webp`}
+        srcSet={PLACEHOLDER.widths.map((w) => `${PLACEHOLDER.base}-${w}.webp ${w}w`).join(", ")}
+        sizes={sizes}
+        width={PLACEHOLDER.w}
+        height={PLACEHOLDER.h}
+        alt={`تصویر نمایشی — ${alt}`}
+        {...common}
+      />
+      <span className="absolute bottom-2 start-2 rounded bg-card/95 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+        تصویر نمایشی
+      </span>
     </>
   );
 }
@@ -86,7 +108,7 @@ export function ProductCard({ product, priority = false }: { product: ProductSum
         <TireImage
           image={product.main_image}
           alt={product.name}
-          sizes="(min-width: 1280px) 290px, (min-width: 640px) 45vw, 90vw"
+          sizes="(min-width: 1280px) 310px, (min-width: 1024px) 30vw, (min-width: 640px) calc(50vw - 5.125rem), (min-width: 420px) calc(50vw - 4.5rem), calc(100vw - 5rem)"
           priority={priority}
           className="drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.03]"
         />

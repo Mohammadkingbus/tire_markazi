@@ -108,7 +108,7 @@ function ProductPage() {
           <div>
             <div className="relative aspect-square overflow-hidden rounded-3xl border bg-card p-8 sm:p-12">
               <ProductPhotoLink image={mainImage} productName={p.name}>
-                <TireImage image={mainImage} alt={p.name} sizes="(min-width: 1024px) 600px, 100vw" priority />
+                <TireImage image={mainImage} alt={p.name} sizes="(min-width: 1280px) 515px, (min-width: 1024px) calc(52vw - 10rem), (min-width: 640px) calc(100vw - 9rem), calc(100vw - 6rem)" priority />
               </ProductPhotoLink>
               <span className="absolute end-4 top-4 rounded-lg bg-ink px-3 py-1.5 text-ink-foreground">
                 <SizeText size={p.size.normalized} className="text-lg" />
@@ -119,7 +119,7 @@ function ProductPage() {
                 {p.images.slice(1, 5).map((im) => (
                   <li key={im.src} className="aspect-square overflow-hidden rounded-xl border bg-card p-2">
                     <ProductPhotoLink image={im} productName={p.name}>
-                      <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" className="h-full w-full object-contain" />
+                      <TireImage image={im} alt={p.name} sizes="(min-width: 1024px) 130px, calc(25vw - 2.25rem)" />
                     </ProductPhotoLink>
                   </li>
                 ))}

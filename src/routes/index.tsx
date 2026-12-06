@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Factory, Gauge, Phone, ShieldCheck, Truck } from "lucide-react";
 import { catalog } from "@/lib/catalog/repository";
 import { UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
-import { pageHead, localBusinessLd } from "@/lib/seo";
+import { abs, jsonLd, localBusinessLd, pageHead, SITE_NAME } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { NavAnchor, RouteError, SectionHeading, type NavItem } from "@/components/common";
 import { ProductGrid } from "@/components/product";
@@ -29,7 +29,18 @@ export const Route = createFileRoute("/")({
     });
     return {
       ...h,
-      scripts: loaderData ? [localBusinessLd(loaderData.settings)] : [],
+      scripts: loaderData
+        ? [
+            jsonLd({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: SITE_NAME,
+              alternateName: "Tire Markazi",
+              url: abs("/"),
+            }),
+            localBusinessLd(loaderData.settings),
+          ]
+        : [],
     };
   },
   component: Home,

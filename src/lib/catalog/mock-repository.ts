@@ -54,6 +54,7 @@ export const mockRepository: CatalogRepository = {
   },
 
   getProduct: async (slug) => products.find((p) => p.slug === slug) ?? null,
+  getProductRedirectSlug: async () => null,
 
   async getRelatedProducts(product, limit = 4) {
     const others = products.filter((p) => p.id !== product.id);

@@ -33,6 +33,17 @@ export function createHttpRepository(base: string): CatalogRepository {
       );
     },
     getProduct: (slug) => data(`/products/${encodeURIComponent(slug)}`),
+    async getProductRedirectSlug(slug) {
+      const path = `/tires/${slug}`;
+      const productPath = /^\/tires\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+      if (slug.length > 190 || !productPath.test(path)) return null;
+
+      const params = new URLSearchParams({ path });
+      const redirect = await data<{ to_path: string; status_code: number }>(`/redirects?${params}`);
+      if (redirect?.status_code !== 301 || redirect.to_path === path) return null;
+
+      return productPath.exec(redirect.to_path)?.[1] ?? null;
+    },
     getRelatedProducts: async (product, limit = 4) => (product.related_products ?? []).slice(0, limit),
     async getFacets() {
       const facets = await data<ProductFacets>("/product-facets");

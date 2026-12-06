@@ -55,6 +55,24 @@ describe("Laravel catalog repository", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("resolves only permanent redirects to a different product path", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: { to_path: "/tires/current-tire", status_code: 301 } }))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ data: { to_path: "/tires/old-tire", status_code: 301 } }))
+      .mockResolvedValueOnce(Response.json({ data: { to_path: "//example.com/tires/test", status_code: 301 } }));
+    vi.stubGlobal("fetch", fetch);
+    const repository = createHttpRepository(base);
+
+    await expect(repository.getProductRedirectSlug("old-tire")).resolves.toBe("current-tire");
+    await expect(repository.getProductRedirectSlug("missing-tire")).resolves.toBeNull();
+    await expect(repository.getProductRedirectSlug("old-tire")).resolves.toBeNull();
+    await expect(repository.getProductRedirectSlug("old-tire")).resolves.toBeNull();
+    await expect(repository.getProductRedirectSlug("old-tire\n")).resolves.toBeNull();
+    expect(fetch).toHaveBeenNthCalledWith(1, `${base}/redirects?path=%2Ftires%2Fold-tire`, expect.anything());
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
   it("reports unavailable settings instead of substituting mock contact data", async () => {
     const fetch = vi.fn()
       .mockResolvedValueOnce(new Response(null, { status: 503 }))

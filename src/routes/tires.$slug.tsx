@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { catalog } from "@/lib/catalog/repository";
 import { type ImageAsset, UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
@@ -10,7 +10,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/tires/$slug")({
   loader: async ({ params }) => {
     const product = await catalog.getProduct(params.slug);
-    if (!product) throw notFound();
+    if (!product) {
+      const slug = await catalog.getProductRedirectSlug(params.slug);
+      if (slug) throw redirect({ to: "/tires/$slug", params: { slug }, statusCode: 301, replace: true });
+      throw notFound();
+    }
     const [related, settings] = await Promise.all([catalog.getRelatedProducts(product, 4), catalog.getSettings()]);
     return { product, related, settings };
   },

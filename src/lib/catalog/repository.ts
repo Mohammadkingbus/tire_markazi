@@ -23,6 +23,7 @@ export interface CatalogRepository {
   getSettings(): Promise<StoreSettings>;
   listProducts(query: ProductQuery): Promise<Paginated<ProductSummary>>;
   getProduct(slug: string): Promise<Product | null>;
+  getProductRedirectSlug(slug: string): Promise<string | null>;
   getRelatedProducts(product: Product, limit?: number): Promise<ProductSummary[]>;
   getFacets(): Promise<ProductFacets>;
   listBrands(): Promise<Brand[]>;

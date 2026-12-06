@@ -1,10 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalog } from "@/lib/catalog/repository";
-import type { ProductSummary } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { formatFaDate } from "@/lib/format";
 import { Breadcrumbs, EmptyState, RouteError, SectionHeading } from "@/components/common";
-import { ProductGrid } from "@/components/product";
+import { ProductGrid, TireImage } from "@/components/product";
 import { ArticleCard } from "@/components/sections";
 import { Button } from "@/components/ui/button";
 
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/blog/$slug")({
     return {
       post,
       related: all.filter((p) => p.slug !== post.slug).slice(0, 2),
-      products: products.filter(Boolean) as ProductSummary[],
+      products: products.filter((product) => product !== null),
     };
   },
   head: ({ loaderData, params }) => {
@@ -32,6 +31,7 @@ export const Route = createFileRoute("/blog/$slug")({
         description: p.seo.description ?? p.excerpt,
         path,
         type: "article",
+        image: p.seo.og_image ?? abs(p.cover_image.src),
         noindex: !p.seo.indexable,
       }),
       scripts: [
@@ -62,6 +62,9 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function ArticlePage() {
   const { post, related, products } = Route.useLoaderData();
+  const starmaxxLabel = post.slug === "backhoe-tire-inquiry-guide"
+    ? products.find((product) => product.slug === "backhoe-12-80-18")?.images.find((image) => image.alt.includes("MP205"))
+    : undefined;
   return (
     <>
       <article className="container-page py-8 sm:py-10">
@@ -76,16 +79,29 @@ function ArticlePage() {
           <h1 className="mt-4 text-3xl font-black leading-[1.45] sm:text-[2.6rem]">{post.title}</h1>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">{post.excerpt}</p>
         </header>
-        <figure className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl bg-muted">
-          <img
-            src={post.cover_image.src}
-            width={post.cover_image.width}
-            height={post.cover_image.height}
-            alt={post.cover_image.alt}
-            fetchPriority="high"
-            className="aspect-[16/9] w-full object-cover"
-          />
-        </figure>
+        {starmaxxLabel ? (
+          <div className="mx-auto mt-8 grid max-w-3xl gap-5 sm:grid-cols-2">
+            {[post.cover_image, starmaxxLabel].map((image) => (
+              <figure key={image.src}>
+                <a href={image.src} className="block aspect-[4/5] overflow-hidden rounded-2xl bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+                  <TireImage image={image} alt={post.title} sizes="(min-width: 800px) 374px, (min-width: 640px) 46vw, calc(100vw - 2rem)" priority={image === post.cover_image} />
+                </a>
+                <figcaption className="mt-2 text-sm leading-7 text-muted-foreground">{image.alt}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <figure className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl bg-muted">
+            <img
+              src={post.cover_image.src}
+              width={post.cover_image.width}
+              height={post.cover_image.height}
+              alt={post.cover_image.alt}
+              fetchPriority="high"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </figure>
+        )}
         <div className="prose-fa mx-auto mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: post.body_html }} />
       </article>
 

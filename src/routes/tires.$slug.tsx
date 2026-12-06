@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { catalog } from "@/lib/catalog/repository";
+import { catalog, getBobcatSizeGuideSlug } from "@/lib/catalog/repository";
 import { type ImageAsset, UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { materialLabel, tubeLabel, toFaDigits } from "@/lib/format";
@@ -15,8 +15,12 @@ export const Route = createFileRoute("/tires/$slug")({
       if (slug) throw redirect({ to: "/tires/$slug", params: { slug }, statusCode: 301, replace: true });
       throw notFound();
     }
-    const [related, settings] = await Promise.all([catalog.getRelatedProducts(product, 4), catalog.getSettings()]);
-    return { product, related, settings };
+    const [related, settings, sizeGuideSlug] = await Promise.all([
+      catalog.getRelatedProducts(product, 4),
+      catalog.getSettings(),
+      product.slug === "bobcat-12-16-5" ? getBobcatSizeGuideSlug() : null,
+    ]);
+    return { product, related, settings, sizeGuideSlug };
   },
   head: ({ loaderData, params }) => {
     const path = `/tires/${params.slug}`;
@@ -77,7 +81,7 @@ export const Route = createFileRoute("/tires/$slug")({
 });
 
 function ProductPage() {
-  const { product: p, related, settings } = Route.useLoaderData();
+  const { product: p, related, settings, sizeGuideSlug } = Route.useLoaderData();
   const mainImage = p.images[0] ?? p.main_image;
 
   // Only rows with a real value are rendered; null fields are hidden entirely.
@@ -161,6 +165,13 @@ function ProductPage() {
                   </div>
                 ))}
               </dl>
+              {sizeGuideSlug && (
+                <p className="mt-3 text-sm leading-7">
+                  <Link to="/blog/$slug" params={{ slug: sizeGuideSlug }} className="font-semibold text-primary underline underline-offset-4">
+                    سایز لاستیک بابکت را چطور بخوانیم؟
+                  </Link>
+                </p>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">فقط مشخصاتی نمایش داده می‌شود که فروشگاه ثبت کرده است.</p>
             </section>
           </div>

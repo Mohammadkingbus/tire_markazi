@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Phone } from "lucide-react";
-import { catalog } from "@/lib/catalog/repository";
+import { catalog, getBobcatSizeGuideSlug } from "@/lib/catalog/repository";
 import { breadcrumbLd, pageHead } from "@/lib/seo";
 import { Breadcrumbs, EmptyState, RouteError } from "@/components/common";
 import { ProductGrid } from "@/components/product";
@@ -10,12 +10,13 @@ export const Route = createFileRoute("/applications/$slug")({
   loader: async ({ params }) => {
     const category = await catalog.getVehicleCategory(params.slug);
     if (!category) throw notFound();
-    const [products, others, settings] = await Promise.all([
+    const [products, others, settings, sizeGuideSlug] = await Promise.all([
       catalog.listProducts({ vehicle: category.slug, per_page: 48 }),
       catalog.listVehicleCategories(),
       catalog.getSettings(),
+      category.slug === "bobcat" ? getBobcatSizeGuideSlug() : null,
     ]);
-    return { category, products: products.data, others: others.filter((o) => o.slug !== category.slug), settings };
+    return { category, products: products.data, others: others.filter((o) => o.slug !== category.slug), settings, sizeGuideSlug };
   },
   head: ({ loaderData, params }) => {
     const path = `/applications/${params.slug}`;
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/applications/$slug")({
 });
 
 function ApplicationPage() {
-  const { category: c, products, others, settings } = Route.useLoaderData();
+  const { category: c, products, others, settings, sizeGuideSlug } = Route.useLoaderData();
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
@@ -69,6 +70,13 @@ function ApplicationPage() {
       </section>
 
       <section aria-label="محصولات" className="container-page py-12">
+        {sizeGuideSlug && (
+          <p className="mb-4 text-sm leading-7">
+            <Link to="/blog/$slug" params={{ slug: sizeGuideSlug }} className="font-semibold text-primary underline underline-offset-4">
+              سایز لاستیک بابکت را چطور بخوانیم؟
+            </Link>
+          </p>
+        )}
         {products.length ? (
           <ProductGrid products={products} />
         ) : (

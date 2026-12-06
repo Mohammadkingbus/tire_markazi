@@ -42,3 +42,8 @@ const internalApiBase = import.meta.env.SSR && typeof process !== "undefined"
 const apiBase = internalApiBase || publicApiBase;
 
 export const catalog: CatalogRepository = apiBase ? createHttpRepository(apiBase) : mockRepository;
+
+export async function getBobcatSizeGuideSlug() {
+  const post = await catalog.getPost("how-to-read-bobcat-tire-size").catch(() => null);
+  return post && !post.is_placeholder ? post.slug : null;
+}

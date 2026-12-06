@@ -133,6 +133,7 @@ export interface StoreSettings {
   address_fa: string;
   landline: ContactPhone;
   mobile_contacts: ContactPhone[];
+  fax?: ContactPhone | null;
   whatsapp_enabled: boolean;
   opening_hours: string | null;
   map_url: string | null;

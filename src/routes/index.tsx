@@ -170,7 +170,7 @@ function Home() {
           {[
             { icon: Factory, t: "لاستیک صنعتی و راه‌سازی", d: "تمرکز اصلی فروشگاه: لودر، بابکت، بکهو و ماشین‌آلات سنگین.", item: { to: "/tires", label: "" } as NavItem },
             { icon: Truck, t: "لاستیک لیفتراک", d: "برای انبار، کارخانه و بارانداز.", item: { to: "/applications/$slug", slug: "forklift", label: "" } as NavItem },
-            { icon: Gauge, t: "سایزهای اینچی صنعتی", d: "سایزهایی مانند 20.5-25 و 12-16.5 بدون نسبت ابعاد.", item: { to: "/blog/$slug", slug: "industrial-tire-size-guide", label: "" } as NavItem },
+            { icon: Gauge, t: "راهنمای خواندن سایز لاستیک بابکت", d: "روش خواندن سایز از روی دیواره، با مثال‌هایی از لاستیک‌های بابکت.", item: { to: "/blog/$slug", slug: "how-to-read-bobcat-tire-size", label: "" } as NavItem },
             { icon: ShieldCheck, t: "سواری و اسپرت", d: "در حوزه معرفی فروشگاه؛ فهرست آن پس از تأیید منتشر می‌شود.", item: { to: "/contact", label: "" } as NavItem },
           ].map(({ icon: Icon, t, d, item }) => (
             <NavAnchor key={t} item={item} className="group rounded-2xl border bg-card p-6 transition-colors hover:border-primary/40">

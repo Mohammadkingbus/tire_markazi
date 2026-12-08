@@ -26,26 +26,31 @@ export const Route = createFileRoute("/tires/$slug")({
     const path = `/tires/${params.slug}`;
     if (!loaderData) return { meta: [{ title: "لاستیک یافت نشد | تایر مرکزی" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
-    // Product schema: only facts present in data; no offers when price is null.
-    const product: Record<string, unknown> = {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: p.name,
-      url: abs(path),
-      size: p.size.normalized,
-    };
-    if (p.brand.slug !== UNCONFIRMED_BRAND_SLUG) {
-      product["brand"] = { "@type": "Brand", name: p.brand.name };
-    }
-    if (p.main_image && !isSampleTireImage(p.main_image)) product["image"] = abs(p.main_image.src);
-    if (p.model_code) product["model"] = p.model_code;
+    const scripts = [breadcrumbLd([
+      { name: "خانه", path: "/" },
+      { name: "لاستیک‌ها", path: "/tires" },
+      { name: p.name, path },
+    ])];
+
+    // Product snippets need an offer or review data. Inquiry-only pages have neither.
     if (p.price) {
-      product["offers"] = {
-        "@type": "Offer",
-        priceCurrency: "IRR",
-        price: p.price.amount_irr,
-        availability: p.availability === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      };
+      scripts.push(jsonLd({
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: p.name,
+        url: abs(path),
+        size: p.size.normalized,
+        brand: p.brand.slug !== UNCONFIRMED_BRAND_SLUG ? { "@type": "Brand", name: p.brand.name } : undefined,
+        image: p.main_image && !isSampleTireImage(p.main_image) ? abs(p.main_image.src) : undefined,
+        model: p.model_code || undefined,
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "IRR",
+          price: p.price.amount_irr,
+          availability: p.availability === "inquiry" ? undefined
+            : p.availability === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        },
+      }));
     }
     return {
       ...pageHead({
@@ -57,14 +62,7 @@ export const Route = createFileRoute("/tires/$slug")({
         noindex: !p.seo.indexable,
         image: p.seo.og_image ?? undefined,
       }),
-      scripts: [
-        jsonLd(product),
-        breadcrumbLd([
-          { name: "خانه", path: "/" },
-          { name: "لاستیک‌ها", path: "/tires" },
-          { name: p.name, path },
-        ]),
-      ],
+      scripts,
     };
   },
   component: ProductPage,

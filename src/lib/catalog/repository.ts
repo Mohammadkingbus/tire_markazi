@@ -43,7 +43,7 @@ const apiBase = internalApiBase || publicApiBase;
 
 export const catalog: CatalogRepository = apiBase ? createHttpRepository(apiBase) : mockRepository;
 
-export async function getBobcatSizeGuideSlug() {
-  const post = await catalog.getPost("how-to-read-bobcat-tire-size").catch(() => null);
+export async function getPublishedGuideSlug(slug: string) {
+  const post = await catalog.getPost(slug).catch(() => null);
   return post && !post.is_placeholder ? post.slug : null;
 }

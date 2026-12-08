@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { catalog, getBobcatSizeGuideSlug } from "@/lib/catalog/repository";
+import { catalog, getPublishedGuideSlug } from "@/lib/catalog/repository";
 import { type ImageAsset, UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { materialLabel, tubeLabel, toFaDigits } from "@/lib/format";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/tires/$slug")({
     const [related, settings, sizeGuideSlug] = await Promise.all([
       catalog.getRelatedProducts(product, 4),
       catalog.getSettings(),
-      product.slug === "bobcat-12-16-5" ? getBobcatSizeGuideSlug() : null,
+      product.slug === "bobcat-12-16-5" ? getPublishedGuideSlug("how-to-read-bobcat-tire-size") : null,
     ]);
     return { product, related, settings, sizeGuideSlug };
   },

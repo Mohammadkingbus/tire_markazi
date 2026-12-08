@@ -1,22 +1,29 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Phone } from "lucide-react";
-import { catalog, getBobcatSizeGuideSlug } from "@/lib/catalog/repository";
+import { catalog, getPublishedGuideSlug } from "@/lib/catalog/repository";
 import { breadcrumbLd, pageHead } from "@/lib/seo";
-import { Breadcrumbs, EmptyState, RouteError } from "@/components/common";
+import { Breadcrumbs, EmptyState, RouteError, SizeText } from "@/components/common";
 import { ProductGrid } from "@/components/product";
 import { Button } from "@/components/ui/button";
+
+const applicationGuides = new Map([
+  ["bobcat", { slug: "how-to-read-bobcat-tire-size", label: "سایز لاستیک بابکت را چطور بخوانیم؟" }],
+  ["loader", { slug: "loader-tire-inquiry-guide", label: "برای استعلام لاستیک لودر چه اطلاعاتی لازم است؟" }],
+]);
 
 export const Route = createFileRoute("/applications/$slug")({
   loader: async ({ params }) => {
     const category = await catalog.getVehicleCategory(params.slug);
     if (!category) throw notFound();
-    const [products, others, settings, sizeGuideSlug] = await Promise.all([
+    const guide = applicationGuides.get(category.slug);
+    const [products, others, settings, guideSlug] = await Promise.all([
       catalog.listProducts({ vehicle: category.slug, per_page: 48 }),
       catalog.listVehicleCategories(),
       catalog.getSettings(),
-      category.slug === "bobcat" ? getBobcatSizeGuideSlug() : null,
+      guide ? getPublishedGuideSlug(guide.slug) : null,
     ]);
-    return { category, products: products.data, others: others.filter((o) => o.slug !== category.slug), settings, sizeGuideSlug };
+    return { category, products: products.data, others: others.filter((o) => o.slug !== category.slug), settings,
+      guide: guide && guideSlug ? { slug: guideSlug, label: guide.label } : null };
   },
   head: ({ loaderData, params }) => {
     const path = `/applications/${params.slug}`;
@@ -42,7 +49,10 @@ export const Route = createFileRoute("/applications/$slug")({
 });
 
 function ApplicationPage() {
-  const { category: c, products, others, settings, sizeGuideSlug } = Route.useLoaderData();
+  const { category: c, products, others, settings, guide } = Route.useLoaderData();
+  const loaderProducts = c.slug === "loader" ? [...products].sort((a, b) => (
+    a.size.normalized.localeCompare(b.size.normalized, "en", { numeric: true })
+  )) : [];
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
@@ -70,10 +80,45 @@ function ApplicationPage() {
       </section>
 
       <section aria-label="محصولات" className="container-page py-12">
-        {sizeGuideSlug && (
+        {loaderProducts.length > 0 && (
+          <section aria-labelledby="loader-sizes" className="mb-8 max-w-3xl">
+            <h2 id="loader-sizes" className="text-xl font-extrabold">جدول سایزهای لاستیک لودر</h2>
+            <div className="mt-3 overflow-hidden rounded-2xl border bg-card">
+              <table className="w-full text-start text-sm sm:text-base" aria-labelledby="loader-sizes">
+                <thead className="bg-muted">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 text-start">سایز و مشخصات</th>
+                    <th scope="col" className="px-4 py-3 text-start">قطر اسمی رینگ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {loaderProducts.map((product) => (
+                    <tr key={product.slug}>
+                      <td className="px-4 py-3">
+                        <Link to="/tires/$slug" params={{ slug: product.slug }} className="font-bold text-primary underline underline-offset-4">
+                          <SizeText size={product.size.normalized} />
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        {product.size.rim_diameter_inch == null ? "اعلام نشده" : <>{product.size.rim_diameter_inch.toLocaleString("fa-IR")} اینچ</>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 leading-8 text-muted-foreground">
+              برای استعلام قیمت، سایز کامل روی دیواره، مدل لودر و تعداد لاستیک را آماده کنید. اگر کد رینگ را دارید، آن را هم اعلام کنید.
+            </p>
+            <Button className="mt-3" variant="cta" asChild>
+              <a href={`tel:${(settings.mobile_contacts[0] ?? settings.landline).e164}`}><Phone aria-hidden /> استعلام لاستیک لودر</a>
+            </Button>
+          </section>
+        )}
+        {guide && (
           <p className="mb-4 text-sm leading-7">
-            <Link to="/blog/$slug" params={{ slug: sizeGuideSlug }} className="font-semibold text-primary underline underline-offset-4">
-              سایز لاستیک بابکت را چطور بخوانیم؟
+            <Link to="/blog/$slug" params={{ slug: guide.slug }} className="font-semibold text-primary underline underline-offset-4">
+              {guide.label}
             </Link>
           </p>
         )}

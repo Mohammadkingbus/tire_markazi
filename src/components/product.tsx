@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Phone } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { Availability, ImageAsset, Price, ProductSummary, StoreSettings } from "@/lib/catalog/types";
 import { availabilityLabel } from "@/lib/format";
 import { MixedText, SizeText } from "@/components/common";
@@ -25,6 +26,7 @@ export function TireImage({
   priority = false,
   fallbackWidth,
   className,
+  style,
 }: {
   image: ImageAsset | null;
   alt: string;
@@ -32,12 +34,14 @@ export function TireImage({
   priority?: boolean;
   fallbackWidth?: number;
   className?: string;
+  style?: CSSProperties;
 }) {
   const common = {
     loading: priority ? ("eager" as const) : ("lazy" as const),
     decoding: "async" as const,
     fetchPriority: priority ? ("high" as const) : undefined,
     className: cn("h-full w-full object-contain", className),
+    style,
   };
 
   if (image) {

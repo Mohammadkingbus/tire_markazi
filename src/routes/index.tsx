@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Factory, Gauge, Phone, ShieldCheck, Truck } from "lucide-react";
+import hero640 from "@/assets/home-hero-640.webp";
+import hero1024 from "@/assets/home-hero-1024.webp";
+import hero1600 from "@/assets/home-hero-1600.webp";
 import { catalog } from "@/lib/catalog/repository";
 import { UNCONFIRMED_BRAND_SLUG } from "@/lib/catalog/types";
 import { abs, jsonLd, localBusinessLd, pageHead, SITE_NAME } from "@/lib/seo";
@@ -56,8 +59,8 @@ function Home() {
       {/* HERO — single LCP image, no slider */}
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-ink-2 text-ink-foreground">
         <img
-          src="/images/hero-1024.webp"
-          srcSet="/images/hero-640.webp 640w, /images/hero-1024.webp 1024w, /images/hero-1600.webp 1600w"
+          src={hero1024}
+          srcSet={`${hero640} 640w, ${hero1024} 1024w, ${hero1600} 1600w`}
           sizes="100vw"
           width={1600}
           height={1008}

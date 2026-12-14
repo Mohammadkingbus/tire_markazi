@@ -11,6 +11,7 @@ it("advertises AVIF and WebP widths for one responsive image", () => {
       sizes="300px"
       priority
       fallbackWidth={320}
+      style={{ objectPosition: "45% 55%" }}
       image={{
         ...image,
         variants: [
@@ -32,6 +33,7 @@ it("advertises AVIF and WebP widths for one responsive image", () => {
   expect(img).toHaveAttribute("width", "320");
   expect(img).toHaveAttribute("height", "400");
   expect(img).toHaveAttribute("fetchpriority", "high");
+  expect(img).toHaveStyle({ objectPosition: "45% 55%" });
 });
 
 it("retains the original image when the catalog has no variants", () => {

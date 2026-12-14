@@ -1,4 +1,4 @@
-import type { Brand, Post, StoreSettings, VehicleCategory } from "../types";
+import type { Brand, ImageAsset, Post, StoreSettings, VehicleCategory } from "../types";
 
 /** Store data from the business card (SRS §2). Pending owner verification. */
 export const settings: StoreSettings = {
@@ -17,12 +17,16 @@ export const settings: StoreSettings = {
   pending_verification: true,
 };
 
-const img = (name: string, alt: string, focal_point?: { x: number; y: number }) => ({
+const img = (name: string, alt: string, focal_point?: { x: number; y: number }): ImageAsset => ({
   src: `/images/${name}-new-736.webp`,
   width: 736,
   height: 912,
   alt,
   focal_point: focal_point ?? null,
+  variants: [
+    { src: `/images/${name}-new-480.webp`, width: 480, height: 595, format: "webp" },
+    { src: `/images/${name}-new-736.webp`, width: 736, height: 912, format: "webp" },
+  ],
 });
 
 export const vehicleCategories: VehicleCategory[] = [

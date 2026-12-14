@@ -8,19 +8,8 @@ import { Button } from "@/components/ui/button";
 import { formatFaDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const srcSet = (src: string) => {
-  const m = src.match(/^(.*)-(\d+)\.webp$/);
-  if (!m?.[1]) return undefined;
-  const widths: Record<string, number[]> = {
-    tread: [640, 1200],
-    "bobcat-new": [480, 736],
-    "loader-new": [480, 736],
-    "forklift-new": [480, 736],
-    "backhoe-new": [480, 736],
-  };
-  const name = m[1].split("/").pop() ?? "";
-  return (widths[name] ?? [480, 800]).map((w) => `${m[1]}-${w}.webp ${w}w`).join(", ");
-};
+// Match the home grid's breakpoints, container padding and column gaps.
+const categoryCardSizes = "(min-width: 80rem) 289px, (min-width: 64rem) calc((100vw - 7.75rem) / 4), (min-width: 40rem) calc((100vw - 4.25rem) / 2), calc((100vw - 2.75rem) / 2)";
 
 /** Plain GET form → /tires?q=… : works with zero JavaScript. */
 export function SearchBar({ defaultValue, sizes, vehicles, tone = "light", compactMobile = false }: { defaultValue?: string; sizes?: string[]; vehicles?: VehicleCategoryRef[]; tone?: "light" | "ink"; compactMobile?: boolean }) {
@@ -77,28 +66,23 @@ export function SearchBar({ defaultValue, sizes, vehicles, tone = "light", compa
 }
 
 export function CategoryCard({ category, index }: { category: VehicleCategory; index: number }) {
+  const { focal_point: focalPoint } = category.hero_image;
   return (
     <Link
       to="/applications/$slug"
       params={{ slug: category.slug }}
       className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl bg-ink text-ink-foreground"
     >
-      <img
-        src={category.hero_image.src}
-        srcSet={srcSet(category.hero_image.src)}
-        sizes="(min-width: 1024px) 300px, 50vw"
-        width={category.hero_image.width}
-        height={category.hero_image.height}
-        alt={category.hero_image.alt}
-        loading="lazy"
-        decoding="async"
-        style={{
-          objectPosition: category.hero_image.focal_point
-            ? `${category.hero_image.focal_point.x}% ${category.hero_image.focal_point.y}%`
-            : undefined,
-        }}
-        className="absolute inset-0 h-full w-full object-cover opacity-80 transition-[transform,opacity] duration-500 group-hover:scale-105 group-hover:opacity-90"
-      />
+      <div className="absolute inset-0">
+        <TireImage
+          image={category.hero_image}
+          alt={category.name}
+          sizes={categoryCardSizes}
+          fallbackWidth={320}
+          style={{ objectPosition: focalPoint ? `${focalPoint.x}% ${focalPoint.y}%` : undefined }}
+          className="object-cover opacity-80 transition-[transform,opacity] duration-500 group-hover:scale-105 group-hover:opacity-90"
+        />
+      </div>
       <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" aria-hidden />
       <span className="relative p-4 sm:p-5">
         <span className="ltr text-xs font-semibold text-cta">0{index + 1}</span>

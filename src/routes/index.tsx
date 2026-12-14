@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Factory, Gauge, Phone, ShieldCheck, Truck } from "lucide-react";
+import vazirmatnPersian from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2";
+import vazirmatnLatin from "@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2";
 import hero640 from "@/assets/home-hero-640.webp";
 import hero1024 from "@/assets/home-hero-1024.webp";
 import hero1600 from "@/assets/home-hero-1600.webp";
@@ -32,6 +34,11 @@ export const Route = createFileRoute("/")({
     });
     return {
       ...h,
+      links: [
+        ...h.links,
+        { rel: "preload", as: "font", href: vazirmatnPersian, type: "font/woff2", crossOrigin: "anonymous", media: "(min-width: 64rem)" },
+        { rel: "preload", as: "font", href: vazirmatnLatin, type: "font/woff2", crossOrigin: "anonymous", media: "(min-width: 64rem)" },
+      ],
       scripts: loaderData
         ? [
             jsonLd({
@@ -79,7 +86,7 @@ function Home() {
             <h1 id="hero-title" className="mt-4 text-[2rem] font-black leading-[1.3] tracking-normal sm:mt-5 sm:text-5xl lg:text-[3.4rem]">
               <span className="block">لاستیک صنعتی</span>
               <span className="mt-2 block text-lg font-bold leading-8 sm:mt-0 sm:text-5xl sm:font-black sm:leading-[1.3] lg:text-[3.4rem]">
-                <span className="text-cta">برای ماشین‌آلاتی</span> که نباید بایستند.
+                <span className="text-cta lg:block">برای ماشین‌آلاتی</span> که نباید بایستند.
               </span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-7 text-ink-foreground/85 sm:mt-5 sm:text-lg sm:leading-8">

@@ -11,7 +11,6 @@ import type {
   StoreSettings,
   VehicleCategory,
 } from "./types";
-import { mockRepository } from "./mock-repository";
 import { createHttpRepository } from "./http-repository";
 
 /**
@@ -41,7 +40,9 @@ const internalApiBase = import.meta.env.SSR && typeof process !== "undefined"
   : undefined;
 const apiBase = internalApiBase || publicApiBase;
 
-export const catalog: CatalogRepository = apiBase ? createHttpRepository(apiBase) : mockRepository;
+export const catalog: CatalogRepository = apiBase
+  ? createHttpRepository(apiBase)
+  : (await import("./mock-repository")).mockRepository;
 
 export async function getPublishedGuideSlug(slug: string) {
   const post = await catalog.getPost(slug).catch(() => null);

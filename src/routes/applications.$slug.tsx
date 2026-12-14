@@ -9,6 +9,12 @@ import { Button } from "@/components/ui/button";
 const applicationGuides = new Map([
   ["bobcat", { slug: "how-to-read-bobcat-tire-size", label: "سایز لاستیک بابکت را چطور بخوانیم؟" }],
   ["loader", { slug: "loader-tire-inquiry-guide", label: "برای استعلام لاستیک لودر چه اطلاعاتی لازم است؟" }],
+  ["backhoe", { slug: "backhoe-tire-inquiry-guide", label: "برای استعلام لاستیک بیل بکهو چه مشخصاتی لازم است؟" }],
+]);
+
+const categoryInquiryNotes = new Map([
+  ["backhoe", "مشخص کنید لاستیک برای محور جلو است یا عقب. در صورت ناخوانا بودن نوشته‌های دیواره، از پلاک دستگاه و برچسب یا نوشته‌های لاستیک عکس بگیرید تا فروشگاه بتواند اطلاعات را بررسی کند."],
+  ["forklift", "نوع لاستیک فعلی را هم اعلام کنید. اگر روی دیواره سایز 28×9-15 نوشته شده، توضیحات سایز 8.15-15 را در جدول ببینید و همان نوشته‌ی روی دیواره را به فروشگاه اعلام کنید."],
 ]);
 
 export const Route = createFileRoute("/applications/$slug")({
@@ -50,11 +56,9 @@ export const Route = createFileRoute("/applications/$slug")({
 
 function ApplicationPage() {
   const { category: c, products, others, settings, guide } = Route.useLoaderData();
-  const isBobcat = c.slug === "bobcat";
-  const sizesHeadingId = isBobcat ? "bobcat-sizes" : "loader-sizes";
-  const sizedProducts = isBobcat || c.slug === "loader"
-    ? [...products].sort((a, b) => a.size.normalized.localeCompare(b.size.normalized, "en", { numeric: true }))
-    : [];
+  const sizesHeadingId = `${c.slug}-sizes`;
+  const sizedProducts = [...products].sort((a, b) => a.size.normalized.localeCompare(b.size.normalized, "en", { numeric: true }));
+  const inquiryNote = categoryInquiryNotes.get(c.slug);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
@@ -112,7 +116,8 @@ function ApplicationPage() {
             <p className="mt-3 leading-8 text-muted-foreground">
               برای استعلام قیمت، سایز کامل روی دیواره، مدل دستگاه و تعداد لاستیک را آماده کنید. اگر کد رینگ را دارید، آن را هم اعلام کنید.
             </p>
-            {isBobcat && (
+            {inquiryNote && <p className="mt-2 leading-8 text-muted-foreground">{inquiryNote}</p>}
+            {c.slug === "bobcat" && (
               <p className="mt-2 leading-8 text-muted-foreground">
                 هنگام مقایسه‌ی <SizeText size="10-16.5" /> و <SizeText size="12-16.5" />، پهنای مقطع، پهنای مجاز رینگ و فضای آزاد چرخ را برای مدل دستگاه بررسی کنید. هر دو سایز قطر اسمی رینگ یکسانی دارند و بررسی سازگاری برای تعویض لازم است.
               </p>

@@ -130,7 +130,10 @@ function ApplicationPage() {
           </p>
         )}
         {products.length ? (
-          <ProductGrid products={products} />
+          <section aria-labelledby="application-products">
+            <h2 id="application-products" className="sr-only">محصولات لاستیک {c.short_name}</h2>
+            <ProductGrid products={products} />
+          </section>
         ) : (
           <EmptyState
             title={`محصولی برای ${c.short_name} هنوز تأیید نشده`}

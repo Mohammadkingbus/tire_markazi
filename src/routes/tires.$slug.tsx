@@ -60,7 +60,7 @@ export const Route = createFileRoute("/tires/$slug")({
         path,
         type: "product",
         noindex: !p.seo.indexable,
-        image: p.seo.og_image ?? undefined,
+        image: p.seo.og_image ?? (p.main_image && !isSampleTireImage(p.main_image) ? abs(p.main_image.src) : undefined),
       }),
       scripts,
     };

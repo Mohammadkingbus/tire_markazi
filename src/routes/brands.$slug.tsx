@@ -70,6 +70,7 @@ function BrandPage() {
       <section aria-label={`محصولات ${brand.name}`} className="container-page py-12">
         {products.length ? (
           <>
+            <h2 className="sr-only">محصولات {brand.name}</h2>
             <div className="mb-5"><PrototypeNotice>برای اطلاع از موجودی روز و تأیید قیمت، با فروشگاه تماس بگیرید.</PrototypeNotice></div>
             <ProductGrid products={products} />
           </>

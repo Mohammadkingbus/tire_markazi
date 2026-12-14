@@ -19,20 +19,22 @@ interface PageMeta {
 
 export function pageHead({ title, description, path, type = "website", noindex, canonical, image }: PageMeta) {
   const full = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const socialImage = image && /^https?:\/\//.test(image) ? image : abs("/images/hero-1600.webp");
   const meta: Array<Record<string, string>> = [
     { title: full },
     { name: "description", content: description },
     { property: "og:title", content: full },
     { property: "og:description", content: description },
     { property: "og:type", content: type === "product" ? "product" : type },
-    { property: "og:url", content: abs(path) },
+    { property: "og:url", content: abs(canonical ?? path) },
+    { property: "og:site_name", content: SITE_NAME },
     { property: "og:locale", content: "fa_IR" },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: full },
     { name: "twitter:description", content: description },
   ];
-  if (image && /^https?:\/\//.test(image)) {
-    meta.push({ property: "og:image", content: image }, { name: "twitter:image", content: image });
+  if (/^https?:\/\//.test(socialImage)) {
+    meta.push({ property: "og:image", content: socialImage }, { name: "twitter:image", content: socialImage });
   }
   if (noindex) meta.push({ name: "robots", content: "noindex,follow" });
   return { meta, links: [{ rel: "canonical", href: abs(canonical ?? path) }] };

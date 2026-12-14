@@ -33,7 +33,9 @@ export const Route = createFileRoute("/tires/")({
       // Filter combinations: noindex,follow + canonical to base listing. Pagination: self-canonical.
       ...pageHead({
         title: s.page ? `لاستیک‌های صنعتی — صفحه ${toFaDigits(s.page)}` : "لاستیک‌های صنعتی و ماشین‌آلات سنگین",
-        description: "فهرست لاستیک‌های صنعتی بابکت، لودر، لیفتراک و بکهو با امکان جست‌وجو بر اساس سایز، برند و کاربرد.",
+        description: s.page && !filtered
+          ? `صفحه‌ی ${toFaDigits(s.page)} کاتالوگ تایر مرکزی. سایز و مشخصات لاستیک‌های صنعتی این بخش را بررسی کنید و برای استعلام قیمت به صفحه‌ی هر محصول بروید.`
+          : "فهرست لاستیک‌های صنعتی بابکت، لودر، لیفتراک و بکهو با امکان جست‌وجو بر اساس سایز، برند و کاربرد.",
         path,
         canonical: filtered ? "/tires" : path,
         noindex: filtered,
@@ -61,7 +63,9 @@ function TiresPage() {
     <div className="container-page py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "خانه", to: "/" }, { name: "لاستیک‌ها" }]} />
       <header className="mt-5 mb-8 max-w-3xl">
-        <h1 className="text-3xl font-black sm:text-4xl">لاستیک‌های صنعتی</h1>
+        <h1 className="text-3xl font-black sm:text-4xl">
+          لاستیک‌های صنعتی{search.page && activeCount === 0 ? ` — صفحه‌ی ${toFaDigits(search.page)}` : ""}
+        </h1>
         <p className="mt-3 leading-8 text-muted-foreground">
           جست‌وجو و فیلتر بر اساس سایز، برند و نوع دستگاه. قیمت لاستیک‌هایی که قیمت ندارند با «استعلام قیمت» مشخص شده است.
         </p>

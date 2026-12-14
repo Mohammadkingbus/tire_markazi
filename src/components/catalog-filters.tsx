@@ -150,8 +150,9 @@ export function Pagination({ search, current, last }: { search: TireSearch; curr
       <ul className="flex items-center gap-2">
         {current > 1 && (
           <li>
-            <Link to="/tires" search={{ ...search, page: current - 1 === 1 ? undefined : current - 1 }} className={item} aria-label="صفحه قبل" rel="prev">
+            <Link to="/tires" search={{ ...search, page: current - 1 === 1 ? undefined : current - 1 }} className={item} rel="prev">
               <ChevronRight className="size-4" aria-hidden />
+              <span className="sr-only">صفحه‌ی قبل</span>
             </Link>
           </li>
         )}
@@ -169,8 +170,9 @@ export function Pagination({ search, current, last }: { search: TireSearch; curr
         ))}
         {current < last && (
           <li>
-            <Link to="/tires" search={{ ...search, page: current + 1 }} className={item} aria-label="صفحه بعد" rel="next">
+            <Link to="/tires" search={{ ...search, page: current + 1 }} className={item} rel="next">
               <ChevronLeft className="size-4" aria-hidden />
+              <span className="sr-only">صفحه‌ی بعد</span>
             </Link>
           </li>
         )}

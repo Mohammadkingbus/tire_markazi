@@ -50,9 +50,11 @@ export const Route = createFileRoute("/applications/$slug")({
 
 function ApplicationPage() {
   const { category: c, products, others, settings, guide } = Route.useLoaderData();
-  const loaderProducts = c.slug === "loader" ? [...products].sort((a, b) => (
-    a.size.normalized.localeCompare(b.size.normalized, "en", { numeric: true })
-  )) : [];
+  const isBobcat = c.slug === "bobcat";
+  const sizesHeadingId = isBobcat ? "bobcat-sizes" : "loader-sizes";
+  const sizedProducts = isBobcat || c.slug === "loader"
+    ? [...products].sort((a, b) => a.size.normalized.localeCompare(b.size.normalized, "en", { numeric: true }))
+    : [];
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
@@ -80,11 +82,11 @@ function ApplicationPage() {
       </section>
 
       <section aria-label="محصولات" className="container-page py-12">
-        {loaderProducts.length > 0 && (
-          <section aria-labelledby="loader-sizes" className="mb-8 max-w-3xl">
-            <h2 id="loader-sizes" className="text-xl font-extrabold">جدول سایزهای لاستیک لودر</h2>
+        {sizedProducts.length > 0 && (
+          <section aria-labelledby={sizesHeadingId} className="mb-8 max-w-3xl">
+            <h2 id={sizesHeadingId} className="text-xl font-extrabold">جدول سایزهای لاستیک {c.short_name}</h2>
             <div className="mt-3 overflow-hidden rounded-2xl border bg-card">
-              <table className="w-full text-start text-sm sm:text-base" aria-labelledby="loader-sizes">
+              <table className="w-full text-start text-sm sm:text-base" aria-labelledby={sizesHeadingId}>
                 <thead className="bg-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-start">سایز و مشخصات</th>
@@ -92,7 +94,7 @@ function ApplicationPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {loaderProducts.map((product) => (
+                  {sizedProducts.map((product) => (
                     <tr key={product.slug}>
                       <td className="px-4 py-3">
                         <Link to="/tires/$slug" params={{ slug: product.slug }} className="font-bold text-primary underline underline-offset-4">
@@ -108,10 +110,15 @@ function ApplicationPage() {
               </table>
             </div>
             <p className="mt-3 leading-8 text-muted-foreground">
-              برای استعلام قیمت، سایز کامل روی دیواره، مدل لودر و تعداد لاستیک را آماده کنید. اگر کد رینگ را دارید، آن را هم اعلام کنید.
+              برای استعلام قیمت، سایز کامل روی دیواره، مدل دستگاه و تعداد لاستیک را آماده کنید. اگر کد رینگ را دارید، آن را هم اعلام کنید.
             </p>
+            {isBobcat && (
+              <p className="mt-2 leading-8 text-muted-foreground">
+                هنگام مقایسه‌ی <SizeText size="10-16.5" /> و <SizeText size="12-16.5" />، پهنای مقطع، پهنای مجاز رینگ و فضای آزاد چرخ را برای مدل دستگاه بررسی کنید. هر دو سایز قطر اسمی رینگ یکسانی دارند و بررسی سازگاری برای تعویض لازم است.
+              </p>
+            )}
             <Button className="mt-3" variant="cta" asChild>
-              <a href={`tel:${(settings.mobile_contacts[0] ?? settings.landline).e164}`}><Phone aria-hidden /> استعلام لاستیک لودر</a>
+              <a href={`tel:${(settings.mobile_contacts[0] ?? settings.landline).e164}`}><Phone aria-hidden /> استعلام لاستیک {c.short_name}</a>
             </Button>
           </section>
         )}

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about")({
   loader: async () => ({ settings: await catalog.getSettings() }),
   head: () => ({
     ...pageHead({
-      title: "درباره فروشگاه تایر مرکزی",
+      title: "درباره تایر مرکزی | فروشگاه لاستیک صنعتی در تهران",
       description: "فروشگاه تایر مرکزی در خیابان امیرکبیر تهران، عرضه‌کننده لاستیک‌های صنعتی بابکت، لودر، لیفتراک و بکهو.",
       path: "/about",
     }),

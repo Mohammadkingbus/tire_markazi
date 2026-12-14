@@ -23,12 +23,14 @@ export function TireImage({
   alt,
   sizes,
   priority = false,
+  fallbackWidth,
   className,
 }: {
   image: ImageAsset | null;
   alt: string;
   sizes: string;
   priority?: boolean;
+  fallbackWidth?: number;
   className?: string;
 }) {
   const common = {
@@ -41,13 +43,14 @@ export function TireImage({
   if (image) {
     const avif = variantSrcSet(image, "avif");
     const webp = variantSrcSet(image, "webp");
+    const fallback = image.variants?.find((variant) => variant.format === "webp" && variant.width === fallbackWidth) ?? image;
     const img = (
       <img
-        src={image.src}
+        src={fallback.src}
         srcSet={webp}
         sizes={webp ? sizes : undefined}
-        width={image.width}
-        height={image.height}
+        width={fallback.width}
+        height={fallback.height}
         alt={image.alt || alt}
         {...common}
       />
@@ -110,6 +113,7 @@ export function ProductCard({ product, priority = false }: { product: ProductSum
           alt={product.name}
           sizes="(min-width: 1280px) 310px, (min-width: 1024px) 30vw, (min-width: 640px) calc(50vw - 5.125rem), (min-width: 420px) calc(50vw - 4.5rem), calc(100vw - 5rem)"
           priority={priority}
+          fallbackWidth={480}
           className="drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.03]"
         />
         <div className="absolute end-3 top-3 flex flex-col items-end gap-1.5">

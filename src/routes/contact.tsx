@@ -8,7 +8,7 @@ export const Route = createFileRoute("/contact")({
   loader: async () => ({ settings: await catalog.getSettings() }),
   head: ({ loaderData }) => ({
     ...pageHead({
-      title: "تماس با فروشگاه تایر مرکزی",
+      title: "تماس با تایر مرکزی | نشانی، تلفن و ساعات مراجعه",
       description: "آدرس و شماره‌های تماس فروشگاه تایر مرکزی در تهران، خیابان امیرکبیر شرقی، برای استعلام قیمت لاستیک صنعتی.",
       path: "/contact",
     }),

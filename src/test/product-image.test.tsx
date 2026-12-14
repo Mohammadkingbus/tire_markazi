@@ -10,6 +10,7 @@ it("advertises AVIF and WebP widths for one responsive image", () => {
       alt="لاستیک"
       sizes="300px"
       priority
+      fallbackWidth={320}
       image={{
         ...image,
         variants: [
@@ -27,12 +28,14 @@ it("advertises AVIF and WebP widths for one responsive image", () => {
   expect(source).toHaveAttribute("sizes", "300px");
   const img = getByRole("img", { name: image.alt });
   expect(img).toHaveAttribute("srcset", "/media/tire-320.webp 320w, /media/tire-800.webp 800w");
-  expect(img).toHaveAttribute("src", image.src);
+  expect(img).toHaveAttribute("src", "/media/tire-320.webp");
+  expect(img).toHaveAttribute("width", "320");
+  expect(img).toHaveAttribute("height", "400");
   expect(img).toHaveAttribute("fetchpriority", "high");
 });
 
 it("retains the original image when the catalog has no variants", () => {
-  const { container, getByRole } = render(<TireImage image={image} alt="لاستیک" sizes="300px" />);
+  const { container, getByRole } = render(<TireImage image={image} alt="لاستیک" sizes="300px" fallbackWidth={320} />);
 
   expect(container.querySelector("picture")).toBeNull();
   const img = getByRole("img", { name: image.alt });

@@ -84,22 +84,15 @@ function ArticlePage() {
             {[post.cover_image, starmaxxLabel].map((image) => (
               <figure key={image.src}>
                 <a href={image.src} className="block aspect-[4/5] overflow-hidden rounded-2xl bg-muted focus-visible:outline-2 focus-visible:outline-primary">
-                  <TireImage image={image} alt={post.title} sizes="(min-width: 800px) 374px, (min-width: 640px) 46vw, calc(100vw - 2rem)" priority={image === post.cover_image} />
+                  <TireImage image={image} alt={post.title} sizes="(min-width: 800px) 374px, (min-width: 640px) 46vw, calc(100vw - 2rem)" priority={image === post.cover_image} fallbackWidth={480} />
                 </a>
                 <figcaption className="mt-2 text-sm leading-7 text-muted-foreground">{image.alt}</figcaption>
               </figure>
             ))}
           </div>
         ) : (
-          <figure className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl bg-muted">
-            <img
-              src={post.cover_image.src}
-              width={post.cover_image.width}
-              height={post.cover_image.height}
-              alt={post.cover_image.alt}
-              fetchPriority="high"
-              className="aspect-[16/9] w-full object-cover"
-            />
+          <figure className="mx-auto mt-8 aspect-[16/9] max-w-5xl overflow-hidden rounded-3xl bg-muted">
+            <TireImage image={post.cover_image} alt={post.title} sizes="(min-width: 1088px) 1024px, calc(100vw - 2rem)" priority fallbackWidth={640} className="object-cover" />
           </figure>
         )}
         <div className="prose-fa mx-auto mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: post.body_html }} />

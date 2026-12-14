@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowLeft, Phone, Search } from "lucide-react";
 import type { PostSummary, StoreSettings, VehicleCategory, VehicleCategoryRef } from "@/lib/catalog/types";
 import { HomeMobileFilters } from "@/components/home-mobile-filters";
+import { TireImage } from "@/components/product";
 import { Button } from "@/components/ui/button";
 import { formatFaDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -116,16 +117,12 @@ export function ArticleCard({ post, headingLevel = 3 }: { post: PostSummary; hea
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card transition-shadow hover:shadow-lift">
       <div className="aspect-[16/10] overflow-hidden bg-muted">
-        <img
-          src={post.cover_image.src}
-          srcSet={srcSet(post.cover_image.src)}
+        <TireImage
+          image={post.cover_image}
+          alt={post.title}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-          width={post.cover_image.width}
-          height={post.cover_image.height}
-          alt={post.cover_image.alt}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          fallbackWidth={480}
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       </div>
       <div className="flex flex-1 flex-col p-5">

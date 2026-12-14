@@ -83,13 +83,13 @@ function Home() {
               <span className="size-1.5 rounded-full bg-cta" aria-hidden />
               تهران · چهارراه سرچشمه
             </p>
-            <h1 id="hero-title" className="mt-4 text-[2rem] font-black leading-[1.3] tracking-normal sm:mt-5 sm:text-5xl lg:text-[3.4rem]">
+            <h1 id="hero-title" className="mt-4 text-[2rem] font-black leading-[1.3] tracking-normal sm:mt-5 sm:text-5xl lg:font-hero lg:text-[3.4rem]">
               <span className="block">لاستیک صنعتی</span>
               <span className="mt-2 block text-lg font-bold leading-8 sm:mt-0 sm:text-5xl sm:font-black sm:leading-[1.3] lg:text-[3.4rem]">
                 <span className="text-cta lg:block">برای ماشین‌آلاتی</span> که نباید بایستند.
               </span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-ink-foreground/85 sm:mt-5 sm:text-lg sm:leading-8">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-ink-foreground/85 sm:mt-5 sm:text-lg sm:leading-8 lg:font-hero">
               معرفی و استعلام لاستیک بابکت، لودر، لیفتراک و بیل بکهو.
               <span className="hidden sm:inline"> سایز دستگاه خود را جست‌وجو کنید یا مستقیم تماس بگیرید.</span>
             </p>

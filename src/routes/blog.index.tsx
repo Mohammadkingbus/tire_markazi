@@ -9,7 +9,7 @@ export const Route = createFileRoute("/blog/")({
   head: ({ loaderData }) => ({
     ...pageHead({
       title: "مجله تایر — راهنما و دانش فنی لاستیک صنعتی",
-      description: "مقالات آموزشی درباره سایز، انتخاب و نگهداری لاستیک‌های صنعتی بابکت، لودر و لیفتراک.",
+      description: "در مجله‌ی تایر مرکزی با عکس برچسب لاستیک یاد بگیرید سایز و رده‌ی لایه را بخوانید و برای استعلام لاستیک بابکت، لودر یا بیل بکهو چه اطلاعاتی آماده کنید.",
       path: "/blog",
       // Placeholder-only blog stays out of the index until real articles exist.
       noindex: !loaderData || loaderData.posts.every((p) => p.is_placeholder),

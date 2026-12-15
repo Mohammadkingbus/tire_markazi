@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { catalog } from "@/lib/catalog/repository";
-import { breadcrumbLd, pageHead } from "@/lib/seo";
+import { abs, breadcrumbLd, jsonLd, pageHead } from "@/lib/seo";
 import { toFaDigits } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs, EmptyState, PrototypeNotice, RouteError } from "@/components/common";
@@ -25,22 +25,35 @@ export const Route = createFileRoute("/tires/")({
     const [result, facets] = await Promise.all([catalog.listProducts({ ...deps, per_page: 12 }), catalog.getFacets()]);
     return { result, facets };
   },
-  head: ({ match }) => {
+  head: ({ match, loaderData }) => {
     const s = match.search;
     const filtered = Boolean(s.q || s.brand || s.size || s.vehicle);
     const path = s.page ? `/tires?page=${s.page}` : "/tires";
+    const scripts = [breadcrumbLd([{ name: "خانه", path: "/" }, { name: "لاستیک‌ها", path: "/tires" }])];
+    if (!filtered && loaderData?.result.data.length) {
+      scripts.push(jsonLd({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        itemListElement: loaderData.result.data.map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: product.name,
+          url: abs(`/tires/${product.slug}`),
+        })),
+      }));
+    }
     return {
       // Filter combinations: noindex,follow + canonical to base listing. Pagination: self-canonical.
       ...pageHead({
         title: s.page ? `لاستیک‌های صنعتی — صفحه ${toFaDigits(s.page)}` : "لاستیک‌های صنعتی و ماشین‌آلات سنگین",
         description: s.page && !filtered
           ? `صفحه‌ی ${toFaDigits(s.page)} کاتالوگ تایر مرکزی. سایز و مشخصات لاستیک‌های صنعتی این بخش را بررسی کنید و برای استعلام قیمت به صفحه‌ی هر محصول بروید.`
-          : "فهرست لاستیک‌های صنعتی بابکت، لودر، لیفتراک و بکهو با امکان جست‌وجو بر اساس سایز، برند و کاربرد.",
+          : "در کاتالوگ تایر مرکزی لاستیک بابکت، لودر، لیفتراک و بکهو را بر اساس سایز، برند و نوع دستگاه پیدا کنید. مشخصات هر لاستیک و راه تماس برای استعلام قیمت در صفحه‌ی محصول آمده است.",
         path,
         canonical: filtered ? "/tires" : path,
         noindex: filtered,
       }),
-      scripts: [breadcrumbLd([{ name: "خانه", path: "/" }, { name: "لاستیک‌ها", path: "/tires" }])],
+      scripts,
     };
   },
   component: TiresPage,

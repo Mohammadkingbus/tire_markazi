@@ -19,7 +19,7 @@ export const Route = createFileRoute("/brands/$slug")({
     return {
       ...pageHead({
         title: brand.seo.title ?? `لاستیک ${brand.name}`,
-        description: brand.seo.description ?? `معرفی و استعلام قیمت لاستیک‌های صنعتی ${brand.name} در فروشگاه تایر مرکزی.`,
+        description: brand.seo.description ?? `با لاستیک‌های صنعتی ${brand.name} در تایر مرکزی آشنا شوید. مدل‌ها و سایزهای ثبت‌شده را در کاتالوگ ببینید و برای استعلام قیمت و موجودی با فروشگاه تهران تماس بگیرید.`,
         path,
         // Thin brand pages (no products) stay out of the index.
         noindex: !brand.seo.indexable || products.length === 0,

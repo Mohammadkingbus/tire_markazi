@@ -26,6 +26,8 @@ export const Route = createFileRoute("/tires/$slug")({
     const path = `/tires/${params.slug}`;
     if (!loaderData) return { meta: [{ title: "لاستیک یافت نشد | تایر مرکزی" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
+    const rim = p.size.rim_diameter_inch;
+    const sizeDetail = rim == null ? "مشخصات ثبت‌شده‌ی لاستیک" : `مشخصات لاستیک و قطر اسمی رینگ ${toFaDigits(rim)} اینچ`;
     const scripts = [breadcrumbLd([
       { name: "خانه", path: "/" },
       { name: "لاستیک‌ها", path: "/tires" },
@@ -56,7 +58,7 @@ export const Route = createFileRoute("/tires/$slug")({
       ...pageHead({
         title: p.seo.title ?? `${p.name}`,
         description:
-          p.seo.description ?? `مشخصات و استعلام قیمت ${p.name} در فروشگاه تایر مرکزی تهران؛ سایز ${p.size.normalized}.`,
+          p.seo.description ?? `${p.name} در کاتالوگ تایر مرکزی تهران. ${sizeDetail} را ببینید و برای استعلام قیمت و موجودی روز با فروشگاه تماس بگیرید.`,
         path,
         type: "product",
         noindex: !p.seo.indexable,

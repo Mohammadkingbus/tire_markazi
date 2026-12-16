@@ -113,6 +113,19 @@ function ApplicationPage() {
                 </tbody>
               </table>
             </div>
+            {c.slug === "loader" && (
+              <section aria-labelledby="loader-size-comparison" className="mt-4 rounded-xl border bg-card px-4 py-3">
+                <h3 id="loader-size-comparison" className="font-bold">
+                  مقایسهٔ <SizeText size="20.5-25" /> و <SizeText size="23.5-25" />
+                </h3>
+                <p className="mt-1 leading-8 text-muted-foreground">
+                  قطر اسمی رینگ در هر دو سایز ۲۵ اینچ است. پهنای اسمی مقطع لاستیک اول ۲۰٫۵ اینچ و لاستیک دوم ۲۳٫۵ اینچ است.
+                </p>
+                <p className="mt-1 leading-8 text-muted-foreground">
+                  <strong className="text-foreground">تطبیق پهنای رینگ.</strong> برای تعویض بین این دو سایز، کد و پهنای رینگ فعلی را با جدول رینگ‌های مجاز سازندهٔ همان لاستیک تطبیق دهید. سایزهای مجاز دستگاه و فضای آزاد چرخ را هم طبق دفترچهٔ مدل لودر بررسی کنید.
+                </p>
+              </section>
+            )}
             <p className="mt-3 leading-8 text-muted-foreground">
               برای استعلام قیمت، سایز کامل روی دیواره، مدل دستگاه و تعداد لاستیک را آماده کنید. اگر کد رینگ را دارید، آن را هم اعلام کنید.
             </p>
